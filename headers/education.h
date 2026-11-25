@@ -5,3 +5,9 @@
 // module : Nexus Educational System 
 // Functions declarations for education.cpp file
 
+#include <iostream>
+#include <string>
+using namespace std;
+
+void education();
+void educationadmin();

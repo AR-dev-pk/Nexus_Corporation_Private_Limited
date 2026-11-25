@@ -5,3 +5,9 @@
 // module      : Nexus Bank 
 // Functions declarations for bank.cpp file
 
+#include <iostream>
+#include <string>
+using namespace std;
+
+void bank();
+void bankadmin();

@@ -5,3 +5,10 @@
 // module      : Nexus Airline
 // Functions declarations for airline.cpp file
 
+#include <iostream>
+#include <string>
+using namespace std;
+
+
+void airline();
+void airlineadmin();

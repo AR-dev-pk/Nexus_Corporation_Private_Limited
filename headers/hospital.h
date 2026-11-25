@@ -5,3 +5,9 @@
 // module      : Nexus Hospital  
 // Functions declarations for hospital.cpp file
 
+#include <iostream>
+#include <string>
+using namespace std;
+
+void hospital();
+void hospitaladmin();
