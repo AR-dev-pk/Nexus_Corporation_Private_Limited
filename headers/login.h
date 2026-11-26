@@ -30,10 +30,10 @@ bool userdeleteaccount(string department);
 bool displayuseraccounts(string department);
 
 
-bool staffnewlogin(string department);
-bool stafflogin(string department);
+bool staffnewlogin(string department, string role);
+bool stafflogin(string department, string role);
 bool stafflogout();
-bool staffforgotpassword();
-bool staffchangepassword();
-bool staffdeleteaccount(string department);
+bool staffforgotpassword(string department, string role);
+bool staffchangepassword(string department, string role);
+bool staffdeleteaccount(string department, string role);
 bool displaystaffaccounts(string department);

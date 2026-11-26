@@ -33,8 +33,10 @@ do{
     {
         case 1:
             {
-                string department = "Principal";
-             if(stafflogin(department))   {
+                string department = "Nexus_Educational_System";
+                string role = "Principal";
+             if(stafflogin(department, role))   {
+                    // Login successful
                   void educationadmin(); // Call the educationadmin function to display the admin menu               
                 }
             break;
@@ -43,8 +45,9 @@ do{
         
         case 2:
             {
-                string department = "School_Staff";
-             if(stafflogin(department))   {
+                string department = "Nexus_Educational_System";
+                string role = "School_Staff";
+             if(stafflogin(department, role))   {
                     // Login successful
                 }
            
@@ -52,7 +55,7 @@ do{
             }
         case 3:
             {
-                string department = "Student";
+                string department = "Nexus_Educational_System";
              if(userlogin(department))   {
                     // Login successful
                 }
@@ -60,8 +63,9 @@ do{
             }
         case 4:
             {
-                string department = "Teacher";
-             if(userlogin(department))   {
+                string department = "Nexus_Educational_System";
+                string role = "Teacher";
+             if(stafflogin(department, role))   {
                     // Login successful
                 }
             break;
@@ -100,8 +104,7 @@ void educationadmin()
          cout<<"3. Delete School_Staff Login"<<endl;
          cout<<"4. Delete Teacher Login"<<endl;
          cout<<"5. Display School_Staff Login"<<endl;
-         cout<<"6. Display Teacher Login"<<endl;
-         cout<<"7. Back"<<endl;
+         cout<<"6. Back"<<endl;
          
          cout << "Enter your choice: ";
          cin >> option;
@@ -109,9 +112,10 @@ void educationadmin()
          switch (option) {
 
             case 1:
-            {
-                string department = "School_Staff";
-                if(staffnewlogin(department))   {
+            {  
+                string department = "Nexus_Educational_System";
+                string role = "School_Staff";
+                if(staffnewlogin(department, role))   {
                     // New Staff login successful
                 }
                         
@@ -119,9 +123,10 @@ void educationadmin()
             }
 
             case 2:
-            {
-                string department = "Teacher";
-                if(staffnewlogin(department))   {
+            { 
+                string department = "Nexus_Educational_System";
+                string role = "Teacher";
+                if(staffnewlogin(department, role))   {
                 // New Teacher login successful
                  }
                         
@@ -129,9 +134,10 @@ void educationadmin()
             }
 
             case 3:
-            {
-                string department = "School_Staff";
-                if(staffdeleteaccount(department))   {
+            { 
+                string department = "Nexus_Educational_System";
+                string role = "School_Staff";
+                if(staffdeleteaccount(department, role))   {
                 // School_Staff account deleted successfully
                 }
                         
@@ -139,9 +145,10 @@ void educationadmin()
             }
             
             case 4:
-            {
-                string department = "Teacher";
-                if(staffdeleteaccount(department))   {
+            { 
+                string department = "Nexus_Educational_System";
+                string role = "Teacher";
+                if(staffdeleteaccount(department, role))   {
                 // Teacher account deleted successfully
                 }
                         
@@ -150,23 +157,14 @@ void educationadmin()
             
             case 5:
             {
-                string department = "School_Staff";
+                string department = "Nexus_Educational_System";
                 if(displaystaffaccounts(department))   {
                 // Display School_Staff accounts successful
             }
             break;
             }
-            
+
             case 6:
-            {
-                string department = "Teacher";
-                if(displaystaffaccounts(department))   {
-                // Display Teacher accounts successful
-                 }
-            break;
-            }
-            
-            case 7:
             {
                 cout << "Going back to the main menu." << endl;
                 education(); // Call the education function again to display the main menu
@@ -180,5 +178,5 @@ void educationadmin()
             }
         }
     }
-    while (option != 7);
+    while (option != 6);
 }  

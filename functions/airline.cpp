@@ -8,6 +8,7 @@
 
 void airline()
 {
+     
     int choice;
     do {
         cout << "===================================" << endl;
@@ -30,8 +31,9 @@ void airline()
         {
             case 1:
                 {
-                    string department = "Airline_Admin";
-                 if(stafflogin(department))   {
+                    string department = "Nexus Airline";
+                    string role = "Airline_Admin";
+                 if(stafflogin(department, role))   {
                         // Login successful
                      void airlineadmin(); // Call the airlineadmin function to display the admin menu
                     }
@@ -39,8 +41,9 @@ void airline()
                 }
             case 2:
                 {
-                    string department = "Airline_Staff";
-                 if(stafflogin(department))   {
+                   string department = "Nexus Airline";
+                    string role = "Airline_Staff";
+                 if(stafflogin(department, role))   {
                         // Login successful
                     }
                 break;
@@ -83,23 +86,26 @@ void airlineadmin()
         {
             case 1:
                 {
-                    string department = "Airline_Staff";
-                 if(staffnewlogin(department))   {
+                    string role = "Airline_Staff";
+                    string department = "Nexus Airline";
+                 if(staffnewlogin(department, role))   {
                         // New Staff login successful
                     }
                 break;
                 }
             case 2:
                 {
-                    string department = "Airline_Staff";
-                 if(staffdeleteaccount(department))   {
+                    string role = "Airline_Staff";
+                    string department = "Nexus Airline";    
+                 if(staffdeleteaccount(department, role))   {
                         // Staff account deleted successfully
                     }
                 break;
                 }
             case 3:
                 {
-                    string department = "Airline_Staff";
+                    string department = "Nexus Airline";
+                    string role = "Airline_Staff";
                  if(displaystaffaccounts(department))   {
                         // Display Staff accounts successful
                     }

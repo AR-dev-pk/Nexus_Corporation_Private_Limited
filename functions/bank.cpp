@@ -31,16 +31,18 @@ do{
     {
         case 1:
             {
-                string department = "Banker";
-             if(stafflogin(department))   {
+                string department = "Nexus Bank";
+                string role = "Banker";
+             if(stafflogin(department, role))   {
                     // Login successful
                 }
             break;
             }
         case 2:
             {
-                string department = "Banker_Admin";
-             if(stafflogin(department))   {
+                string department = "Nexus Bank ";
+                string role = "Banker_Admin";
+             if(stafflogin(department, role))   {
                     // Login successful
                     bankadmin(); // Call the bankadmin function to display the admin menu
                 }
@@ -88,23 +90,25 @@ void bankadmin()
         {
             case 1:
                 {
-                    string department = "Banker";
-                 if(staffnewlogin(department))   {
+                    string department = "Nexus Bank";
+                    string role = "Banker";
+                 if(staffnewlogin(department, role))   {
                         // New Banker login successful
                     }
                 break;
                 }
             case 2:
                 {
-                    string department = "Banker";
-                 if(staffdeleteaccount(department))   {
+                    string department = "Nexus Bank";
+                    string role = "Banker";
+                 if(staffdeleteaccount(department, role))   {
                         // Banker account deleted successfully
                     }
                 break;
                 }
             case 3:
                 {
-                    string department = "Banker";
+                    string department = "Nexus Bank";
                  if(displaystaffaccounts(department))   {
                         // Display Banker accounts successful
                     }

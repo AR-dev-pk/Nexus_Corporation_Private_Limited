@@ -32,16 +32,18 @@ do{
     {
         case 1:
             {
-                string department = "Doctor";
-             if(stafflogin(department))   {
+                string department = "Nexus Hospitals";
+                string role = "Doctor";
+             if(stafflogin(department, role))   {
                     // Login successful
                 }
             }
             break;
         case 2:
             {
-                string department = "Hospital_Admin";
-             if(stafflogin(department))   {
+                string department = "Nexus Hospitals";
+                string role = "Hospital_Admin";
+             if(stafflogin(department, role))   {
                     // Login successful
                     hospitaladmin(); // Call the hospitaladmin function to display the admin menu
                 }
@@ -50,8 +52,9 @@ do{
         }
         case 3:
             {
-                string department = "Hospital_Staff";
-             if(stafflogin(department))   {
+                string department = "Nexus Hospitals";
+                string role = "Hospital_Staff";
+             if(stafflogin(department, role))   {
                     // Login successful
                 }
             }
@@ -85,16 +88,16 @@ void hospitaladmin()
         cout<<"3. Delete Hospital_Staff Login"<<endl;
         cout<<"4. Delete Doctor Login"<<endl;
         cout<<"5. Display Hospital_Staff Login"<<endl;
-        cout<<"6. Display Doctor Login"<<endl;
-        cout<<"7. Back"<<endl;
+        cout<<"6. Back"<<endl;
         
         cout << "Enter your choice: ";
         cin >> option;
         switch(option) {
             case 1:
                 {
-                    string department = "Hospital_Staff";
-                    if(staffnewlogin(department))   {
+                    string department = "Nexus Hospitals";
+                    string role = "Hospital_Staff";
+                    if(staffnewlogin(department, role))   {
                         // New Staff login successful
                     }
                         
@@ -103,8 +106,9 @@ void hospitaladmin()
 
             case 2:
                 {
-                    string department = "Doctor";
-                    if(staffnewlogin(department))   {
+                    string department = "Nexus Hospitals";
+                    string role = "Doctor";
+                    if(staffnewlogin(department, role))   {
                         // New Doctor login successful
                     }
                         
@@ -113,8 +117,9 @@ void hospitaladmin()
 
             case 3:
                 {
-                    string department = "Hospital_Staff";
-                    if(staffdeleteaccount(department))   {
+                    string department = "Nexus Hospitals";
+                    string role = "Hospital_Staff";
+                    if(staffdeleteaccount(department, role))   {
                         // Hospital_Staff account deleted successfully
                     }
                         
@@ -123,8 +128,9 @@ void hospitaladmin()
                 
             case 4:
                 {
-                    string department = "Doctor";
-                    if(staffdeleteaccount(department))   {
+                    string department = "Nexus Hospitals";
+                    string role = "Doctor";
+                    if(staffdeleteaccount(department, role))   {
                         // Doctor account deleted successfully
                     }
                         
@@ -133,23 +139,15 @@ void hospitaladmin()
                 
             case 5:
                 {
-                    string department = "Hospital_Staff";
+                    string department = "Nexus Hospitals";
                     if(displaystaffaccounts(department))   {
                         // Display Hospital_Staff accounts successful
                     }
                 break;
                 }
                 
+            
             case 6:
-                {
-                    string department = "Doctor";
-                    if(displaystaffaccounts(department))   {
-                        // Display Doctor accounts successful
-                     }
-                break;
-                }
-                
-            case 7:
                 {
                     cout << "Going back to the main menu." << endl;
                     hospital(); // Call the hospital function again to display the main menu
@@ -162,5 +160,5 @@ void hospitaladmin()
                 break;
                 }
         }
-    } while (option != 7);
+    } while (option != 6);
 }

@@ -217,7 +217,7 @@ bool displayuseraccounts(string department) {
 
 // Additional functions for staff login can be implemented similarly, following the same structure as user login functions.
 
-bool staffnewlogin(string department){
+bool staffnewlogin(string department, string role){
     staff login;
     ofstream file("data/staff.txt", ios::app);
     if (!file) {
@@ -228,8 +228,7 @@ bool staffnewlogin(string department){
     cin >> login.username;
     cout << "Enter password: ";
     cin >> login.password;
-    cout << "Enter role: ";
-    cin >> login.role;
+    login.role = role;
     login.department = department;
     file << login.username << " " << login.password << " " << login.role << " " << login.department << endl;
     file.close();
@@ -237,7 +236,7 @@ bool staffnewlogin(string department){
 }
 
 
-bool stafflogin(string department){
+bool stafflogin(string department, string role){
     staff login;
     ifstream file("data/staff.txt");
     if (!file) {
@@ -248,9 +247,7 @@ bool stafflogin(string department){
     cin >> login.username;
     cout << "Enter password: ";
     cin >> login.password;
-    cout << "Enter role: ";
-    cin >> login.role;
-    
+    login.role = role;
     login.department = department;
 
     string storedUsername, storedPassword, storedRole, storedDepartment;
@@ -280,7 +277,7 @@ bool stafflogout(){
     return true;
 }
 
-bool staffforgotpassword(){
+bool staffforgotpassword(string department, string role){
     staff login;
     ifstream file("data/staff.txt");
     if (!file) {
@@ -293,7 +290,7 @@ bool staffforgotpassword(){
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
     while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-        if (storedUsername == login.username) {
+        if (storedUsername == login.username && storedRole == role && storedDepartment == department) {
             found = true;
             break;
         }
@@ -309,7 +306,7 @@ bool staffforgotpassword(){
     }
 }
 
-bool staffchangepassword(){
+bool staffchangepassword(string department, string role){
     staff login;
     ifstream file("data/staff.txt");
     if (!file) {
@@ -320,11 +317,13 @@ bool staffchangepassword(){
     cin >> login.username;
     cout << "Enter old password: ";
     cin >> login.password;
+    login.department = department;
+    login.role = role;
 
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
     while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-        if (storedUsername == login.username && storedPassword == login.password) {
+        if (storedUsername == login.username && storedPassword == login.password && storedRole == login.role && storedDepartment == login.department) {
             found = true;
             break;
         }
@@ -339,7 +338,7 @@ bool staffchangepassword(){
         ofstream tempFile("data/temp.txt");
         ifstream originalFile("data/staff.txt");
         while (originalFile >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-            if (storedUsername == login.username) {
+            if (storedUsername == login.username && storedRole == login.role && storedDepartment == login.department) {
                 tempFile << storedUsername << " " << login.password << " " << storedRole << " " << storedDepartment << endl;
             } else {
                 tempFile << storedUsername << " " << storedPassword << " " << storedRole << " " << storedDepartment << endl;
@@ -360,7 +359,7 @@ bool staffchangepassword(){
     }
 }
 
-bool staffdeleteaccount(string department){
+bool staffdeleteaccount(string department, string role){
     staff login;
     ifstream file("data/staff.txt");
     if (!file) {
@@ -369,11 +368,13 @@ bool staffdeleteaccount(string department){
     }
     cout << "Enter username: ";
     cin >> login.username;
+    login.department = department;
+    login.role = role;
 
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
     while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-        if (storedUsername == login.username && storedDepartment == department) {
+        if (storedUsername == login.username && storedRole == login.role && storedDepartment == login.department) {
             found = true;
             break;
         }
@@ -384,7 +385,7 @@ bool staffdeleteaccount(string department){
         ofstream tempFile("data/temp.txt");
         ifstream originalFile("data/staff.txt");
         while (originalFile >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-            if (!(storedUsername == login.username && storedPassword == login.password && storedDepartment == department)) {
+            if (!(storedUsername == login.username && storedPassword == login.password && storedRole == login.role && storedDepartment == login.department)) {
                 tempFile << storedUsername << " " << storedPassword << " " << storedRole << " " << storedDepartment << endl;
             }
         }
