@@ -9,11 +9,13 @@ bool usernewlogin(string department){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
     cout << "Enter password: ";
     cin >> login.password;
+    cin.ignore(); // Ignore the newline character left in the buffer
+
     login.department = department;
-    file << login.username << " " << login.password << " " << login.department << endl;
+    file << login.username << "|" << login.password << "|" << login.department << endl;
     file.close();
 
     return true;
@@ -28,15 +30,20 @@ bool userlogin(string department){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
     cout << "Enter password: ";
     cin >> login.password;
-    
+    cin.ignore(); // Ignore the newline character left in the buffer
+
     login.department = department;
 
-    string storedUsername, storedPassword, storedDepartment;
+    string line, storedUsername, storedPassword, storedDepartment;
     bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedDepartment) {
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedDepartment);
         if (storedUsername == login.username && storedPassword == login.password && storedDepartment == login.department) {
             found = true;
             break;
@@ -61,7 +68,7 @@ bool userlogout(){
     return true;
 }
 
-bool userforgotpassword(){
+bool userforgotpassword(string department){
     user login;
     ifstream file("data/user.txt");
     if (!file) {
@@ -69,45 +76,17 @@ bool userforgotpassword(){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
+    login.department = department;
 
-    string storedUsername, storedPassword, storedDepartment;
+    string line, storedUsername, storedPassword, storedDepartment;
     bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedDepartment ) {
-        if (storedUsername == login.username) {
-            found = true;
-            break;
-        }
-    }
-    file.close();
-
-    if (found) {
-        cout << "Your password is: " << storedPassword << endl;
-        return true;
-       
-    } else {
-        cout << "Username not found." << endl;
-        return false;
-    
-    }
-}
-
-bool userchangepassword(){
-    user login;
-    ifstream file("data/user.txt");
-    if (!file) {
-        cout << "Error opening file for reading." << endl;
-        return false;
-    }
-    cout << "Enter username: ";
-    cin >> login.username;
-    cout << "Enter old password: ";
-    cin >> login.password;
-
-    string storedUsername, storedPassword, storedDepartment;
-    bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedDepartment) {
-        if (storedUsername == login.username && storedPassword == login.password) {
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedDepartment);
+        if (storedUsername == login.username && storedDepartment == login.department) {
             found = true;
             break;
         }
@@ -117,23 +96,62 @@ bool userchangepassword(){
     if (found) {
         cout << "Enter new password: ";
         cin >> login.password;
+        cin.ignore(); // Ignore the newline character left in the buffer
 
        
         ofstream tempFile("data/temp.txt");
         ifstream originalFile("data/user.txt");
-        while (originalFile >> storedUsername >> storedPassword >> storedDepartment) {
-            if (storedUsername == login.username) {
-                tempFile << storedUsername << " " << login.password << " " << storedDepartment << endl;
+
+        if(!tempFile || !originalFile) {
+            cout << "Error opening temporary or original file." << endl;
+            return false;
+        }
+
+        string line;
+        while (getline(originalFile, line)) {
+            stringstream ss(line);
+            getline(ss, storedUsername, '|');
+            getline(ss, storedPassword, '|');
+            getline(ss, storedDepartment, '|');
+            if (storedUsername == login.username && storedDepartment == login.department) {
+                tempFile << storedUsername << "|" << login.password << "|" << storedDepartment << endl;
             } else {
-                tempFile << storedUsername << " " << storedPassword << " " << storedDepartment << endl;
+                tempFile << storedUsername << "|" << storedPassword << "|" << storedDepartment << endl;
             }
         }
         originalFile.close();
         tempFile.close();
 
-        
-        remove("data/user.txt");
-        rename("data/temp.txt", "data/user.txt");
+
+if (rename("data/user.txt", "data/user_backup.txt") != 0)
+{
+    cout << "Error creating backup file. Original file is safe.\n";
+    remove("data/temp.txt");
+    return false;
+}
+
+if (rename("data/temp.txt", "data/user.txt") != 0)
+{
+    cout << "Error updating user file. Restoring backup...\n";
+
+    if (rename("data/user_backup.txt", "data/user.txt") != 0)
+    {
+        cout << "CRITICAL ERROR: Backup restoration failed!\n";
+        cout << "Your original accounts are still in user_backup.txt\n";
+    }
+
+    remove("data/temp.txt");
+    return false;
+}
+
+if (remove("data/user_backup.txt") != 0)
+{
+    cout << "Warning: Updated successfully, but backup could not be deleted.\n";
+}
+else
+{
+    cout << "File updated successfully.\n";
+}
 
         cout << "Password changed successfully!" << endl;
         return true;
@@ -143,6 +161,7 @@ bool userchangepassword(){
     }
 }
 
+
 bool userdeleteaccount(string department){
     user login;
     ifstream file("data/user.txt");
@@ -151,13 +170,20 @@ bool userdeleteaccount(string department){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
     cout << "Enter password: ";
     cin >> login.password;
+    cin.ignore(); // Ignore the newline character left in the buffer
 
     string storedUsername, storedPassword, storedDepartment;
     bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedDepartment) {
+
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedDepartment, '|');
         if (storedUsername == login.username && storedPassword == login.password && storedDepartment == department) {
             found = true;
             break;
@@ -168,17 +194,56 @@ bool userdeleteaccount(string department){
     if (found) {
         ofstream tempFile("data/temp.txt");
         ifstream originalFile("data/user.txt");
-        while (originalFile >> storedUsername >> storedPassword >> storedDepartment) {
+
+        if(!tempFile || !originalFile) {
+            cout << "Error opening temporary or original file." << endl;
+            return false;
+        }
+
+        string line;
+        while (getline(originalFile, line)) {
+            stringstream ss(line);
+            getline(ss, storedUsername, '|');
+            getline(ss, storedPassword, '|');
+            getline(ss, storedDepartment, '|');
             if (!(storedUsername == login.username && storedPassword == login.password && storedDepartment == department)) {
-                tempFile << storedUsername << " " << storedPassword << " " << storedDepartment << endl;
+                tempFile << storedUsername << "|" << storedPassword << "|" << storedDepartment << endl;
             }
         }
         originalFile.close();
         tempFile.close();
 
-        
-        remove("data/user.txt");
-        rename("data/temp.txt", "data/user.txt");
+
+
+if (rename("data/user.txt", "data/user_backup.txt") != 0)
+{
+    cout << "Error creating backup file. Original file is safe.\n";
+    remove("data/temp.txt");
+    return false;
+}
+
+if (rename("data/temp.txt", "data/user.txt") != 0)
+{
+    cout << "Error updating user file. Restoring backup...\n";
+
+    if (rename("data/user_backup.txt", "data/user.txt") != 0)
+    {
+        cout << "CRITICAL ERROR: Backup restoration failed!\n";
+        cout << "Your original accounts are still in user_backup.txt\n";
+    }
+
+    remove("data/temp.txt");
+    return false;
+}
+
+if (remove("data/user_backup.txt") != 0)
+{
+    cout << "Warning: Updated successfully, but backup could not be deleted.\n";
+}
+else
+{
+    cout << "File updated successfully.\n";
+}
 
         cout << "Account deleted successfully!" << endl;
         return true;
@@ -199,9 +264,15 @@ bool displayuseraccounts(string department) {
     string storedUsername, storedPassword, storedDepartment;
     bool found = false;
     cout << "User Accounts in Department: " << department << endl;
-    while (file >> storedUsername >> storedPassword >> storedDepartment) {
+
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedDepartment, '|');
         if (storedDepartment == department) {
-            cout << "Username: " << storedUsername << ", Password: " << storedPassword << endl;
+            cout << "Username: "<< storedUsername << endl;
             found = true;
         }
     }
@@ -215,6 +286,7 @@ bool displayuseraccounts(string department) {
 }
 
 
+
 // Additional functions for staff login can be implemented similarly, following the same structure as user login functions.
 
 bool staffnewlogin(string department, string role){
@@ -225,12 +297,14 @@ bool staffnewlogin(string department, string role){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
     cout << "Enter password: ";
     cin >> login.password;
+    cin.ignore(); // Ignore the newline character left in the buffer
+
     login.role = role;
     login.department = department;
-    file << login.username << " " << login.password << " " << login.role << " " << login.department << endl;
+    file << login.username << "|" << login.password << "|" << login.role << "|" << login.department << endl;
     file.close();
     return true;
 }
@@ -244,15 +318,24 @@ bool stafflogin(string department, string role){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
     cout << "Enter password: ";
     cin >> login.password;
+    cin.ignore(); // Ignore the newline character left in the buffer
+
     login.role = role;
     login.department = department;
 
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
+
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedRole, '|');
+        getline(ss, storedDepartment, '|');
         if (storedUsername == login.username && storedPassword == login.password && storedRole == login.role && storedDepartment == login.department) {
             found = true;
             break;
@@ -277,6 +360,8 @@ bool stafflogout(){
     return true;
 }
 
+
+
 bool staffforgotpassword(string department, string role){
     staff login;
     ifstream file("data/staff.txt");
@@ -285,45 +370,21 @@ bool staffforgotpassword(string department, string role){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
-
-    string storedUsername, storedPassword, storedRole, storedDepartment;
-    bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-        if (storedUsername == login.username && storedRole == role && storedDepartment == department) {
-            found = true;
-            break;
-        }
-    }
-    file.close();
-
-    if (found) {
-        cout << "Your password is: " << storedPassword << endl;
-        return true;
-    } else {
-        cout << "Username not found." << endl;
-        return false;
-    }
-}
-
-bool staffchangepassword(string department, string role){
-    staff login;
-    ifstream file("data/staff.txt");
-    if (!file) {
-        cout << "Error opening file for reading." << endl;
-        return false;
-    }
-    cout << "Enter username: ";
-    cin >> login.username;
-    cout << "Enter old password: ";
-    cin >> login.password;
+    getline(cin, login.username);
     login.department = department;
     login.role = role;
 
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-        if (storedUsername == login.username && storedPassword == login.password && storedRole == login.role && storedDepartment == login.department) {
+
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedRole, '|');
+        getline(ss, storedDepartment, '|');
+        if (storedUsername == login.username && storedRole == login.role && storedDepartment == login.department) {
             found = true;
             break;
         }
@@ -333,23 +394,63 @@ bool staffchangepassword(string department, string role){
     if (found) {
         cout << "Enter new password: ";
         cin >> login.password;
+        cin.ignore(); // Ignore the newline character left in the buffer
 
        
         ofstream tempFile("data/temp.txt");
         ifstream originalFile("data/staff.txt");
-        while (originalFile >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
+
+        if(!tempFile || !originalFile) {
+            cout << "Error opening temporary or original file." << endl;
+            return false;
+        }
+
+        string line;
+        while (getline(originalFile, line)) {
+            stringstream ss(line);
+            getline(ss, storedUsername, '|');
+            getline(ss, storedPassword, '|');
+            getline(ss, storedRole, '|');
+            getline(ss, storedDepartment, '|');
             if (storedUsername == login.username && storedRole == login.role && storedDepartment == login.department) {
-                tempFile << storedUsername << " " << login.password << " " << storedRole << " " << storedDepartment << endl;
+                tempFile << storedUsername << "|" << login.password << "|" << storedRole << "|" << storedDepartment << endl;
             } else {
-                tempFile << storedUsername << " " << storedPassword << " " << storedRole << " " << storedDepartment << endl;
+                tempFile << storedUsername << "|" << storedPassword << "|" << storedRole << "|" << storedDepartment << endl;
             }
         }
         originalFile.close();
         tempFile.close();
 
-        
-        remove("data/staff.txt");
-        rename("data/temp.txt", "data/staff.txt");
+
+if (rename("data/staff.txt", "data/staff_backup.txt") != 0)
+{
+    cout << "Error creating backup file. Original file is safe.\n";
+    remove("data/temp.txt");
+    return false;
+}
+
+if (rename("data/temp.txt", "data/staff.txt") != 0)
+{
+    cout << "Error updating staff file. Restoring backup...\n";
+
+    if (rename("data/staff_backup.txt", "data/staff.txt") != 0)
+    {
+        cout << "CRITICAL ERROR: Backup restoration failed!\n";
+        cout << "Your original accounts are still in staff_backup.txt\n";
+    }
+
+    remove("data/temp.txt");
+    return false;
+}
+
+if (remove("data/staff_backup.txt") != 0)
+{
+    cout << "Warning: Updated successfully, but backup could not be deleted.\n";
+}
+else
+{
+    cout << "File updated successfully.\n";
+}
 
         cout << "Password changed successfully!" << endl;
         return true;
@@ -367,14 +468,25 @@ bool staffdeleteaccount(string department, string role){
         return false;
     }
     cout << "Enter username: ";
-    cin >> login.username;
+    getline(cin, login.username);
+    cout << "Enter password: ";
+    cin >> login.password;
+    cin.ignore(); // Ignore the newline character left in the buffer
+
     login.department = department;
     login.role = role;
 
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
-    while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
-        if (storedUsername == login.username && storedRole == login.role && storedDepartment == login.department) {
+
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedRole, '|');
+        getline(ss, storedDepartment, '|');
+        if (storedUsername == login.username && storedRole == login.role && storedDepartment == login.department && storedPassword == login.password) {
             found = true;
             break;
         }
@@ -384,17 +496,55 @@ bool staffdeleteaccount(string department, string role){
     if (found) {
         ofstream tempFile("data/temp.txt");
         ifstream originalFile("data/staff.txt");
-        while (originalFile >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
+
+        if(!tempFile || !originalFile) {
+            cout << "Error opening temporary or original file." << endl;
+            return false;
+        }
+        
+        while (getline(originalFile, line)) {
+            stringstream ss(line);
+            getline(ss, storedUsername, '|');
+            getline(ss, storedPassword, '|');
+            getline(ss, storedRole, '|');
+            getline(ss, storedDepartment, '|');
             if (!(storedUsername == login.username && storedPassword == login.password && storedRole == login.role && storedDepartment == login.department)) {
-                tempFile << storedUsername << " " << storedPassword << " " << storedRole << " " << storedDepartment << endl;
+                tempFile << storedUsername << "|" << storedPassword << "|" << storedRole << "|" << storedDepartment << endl;
             }
         }
         originalFile.close();
         tempFile.close();
 
         
-        remove("data/staff.txt");
-        rename("data/temp.txt", "data/staff.txt");
+if (rename("data/staff.txt", "data/staff_backup.txt") != 0)
+{
+    cout << "Error creating backup file. Original file is safe.\n";
+    remove("data/temp.txt");
+    return false;
+}
+
+if (rename("data/temp.txt", "data/staff.txt") != 0)
+{
+    cout << "Error updating staff file. Restoring backup...\n";
+
+    if (rename("data/staff_backup.txt", "data/staff.txt") != 0)
+    {
+        cout << "CRITICAL ERROR: Backup restoration failed!\n";
+        cout << "Your original accounts are still in staff_backup.txt\n";
+    }
+
+    remove("data/temp.txt");
+    return false;
+}
+
+if (remove("data/staff_backup.txt") != 0)
+{
+    cout << "Warning: Updated successfully, but backup could not be deleted.\n";
+}
+else
+{
+    cout << "File updated successfully.\n";
+}
 
         cout << "Staff account deleted successfully!" << endl;
         return true;
@@ -415,9 +565,15 @@ bool displaystaffaccounts(string department) {
     string storedUsername, storedPassword, storedRole, storedDepartment;
     bool found = false;
     cout << "Staff Accounts in Department: " << department << endl;
-    while (file >> storedUsername >> storedPassword >> storedRole >> storedDepartment) {
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        getline(ss, storedUsername, '|');
+        getline(ss, storedPassword, '|');
+        getline(ss, storedRole, '|');
+        getline(ss, storedDepartment, '|');
         if (storedDepartment == department) {
-            cout << "Username: " << storedUsername << ", Password: " << storedPassword << ", Role: " << storedRole << endl;
+            cout << "Username: "<< storedUsername << ", Role: " << storedRole << endl;
             found = true;
         }
     }

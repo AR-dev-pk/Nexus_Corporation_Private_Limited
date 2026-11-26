@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <sstream>
 
 using namespace std;
 
@@ -24,8 +25,7 @@ struct staff{
 bool usernewlogin(string department);
 bool userlogin(string department);
 bool userlogout();
-bool userforgotpassword();
-bool userchangepassword();
+bool userforgotpassword(string department);
 bool userdeleteaccount(string department);
 bool displayuseraccounts(string department);
 
@@ -34,6 +34,5 @@ bool staffnewlogin(string department, string role);
 bool stafflogin(string department, string role);
 bool stafflogout();
 bool staffforgotpassword(string department, string role);
-bool staffchangepassword(string department, string role);
 bool staffdeleteaccount(string department, string role);
 bool displaystaffaccounts(string department);

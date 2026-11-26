@@ -21,12 +21,13 @@ do{
 
     cout << "Please select an option:" << endl;
     cout << "1. Login as Doctor" << endl;
-    cout << "2. Login as Hospital_Admin" << endl;    
+    cout << "2. Login as Chief Medical Officer (CMO)" << endl;    
     cout << "3. login as Hospital_Staff"<<endl;
     cout << "4. Exit" << endl;
 
     cout << "Enter your choice: ";
     cin >> choice;
+    cin.ignore(); // Ignore the newline character left in the buffer
 
     switch (choice)
     {
@@ -42,7 +43,7 @@ do{
         case 2:
             {
                 string department = "Nexus Hospitals";
-                string role = "Hospital_Admin";
+                string role = "Chief_Medical_Officer (CMO)";
              if(stafflogin(department, role))   {
                     // Login successful
                     hospitaladmin(); // Call the hospitaladmin function to display the admin menu
@@ -92,6 +93,8 @@ void hospitaladmin()
         
         cout << "Enter your choice: ";
         cin >> option;
+        cin.ignore(); // Ignore the newline character left in the buffer
+        
         switch(option) {
             case 1:
                 {

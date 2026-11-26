@@ -20,7 +20,7 @@ do{
     cout << "You can perform administrative tasks and oversee educational services." << endl;
 
     cout << "Please select an option:" << endl;
-    cout << "1. login as principal"<<endl;
+    cout << "1. login as Chief Educational Officer (CEdO)"<<endl;
     cout << "2. login as staff"<<endl;
     cout << "3. Login as Student" << endl;
     cout << "4. Login as Teacher" << endl;    
@@ -28,13 +28,14 @@ do{
 
     cout << "Enter your choice: ";
     cin >> choice;
+    cin.ignore(); // Ignore the newline character left in the buffer
 
     switch (choice)
     {
         case 1:
             {
                 string department = "Nexus_Educational_System";
-                string role = "Principal";
+                string role = "Chief_Educational_Officer (CEdO)";
              if(stafflogin(department, role))   {
                     // Login successful
                   void educationadmin(); // Call the educationadmin function to display the admin menu               
@@ -108,6 +109,7 @@ void educationadmin()
          
          cout << "Enter your choice: ";
          cin >> option;
+         cin.ignore(); // Ignore the newline character left in the buffer
 
          switch (option) {
 

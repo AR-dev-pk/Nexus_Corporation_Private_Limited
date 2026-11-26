@@ -21,18 +21,19 @@ do{
 
     cout << "Please select an option:" << endl;
     cout << "1. Login as Banker" << endl;  
-    cout <<"2. Login as Banker Admin"<<endl;  
+    cout <<"2. Login as Chief Financial Officer (CFO)"<<endl;  
     cout << "3. Exit" << endl;
 
     cout << "Enter your choice: ";
     cin >> choice;
+    cin.ignore(); // Ignore the newline character left in the buffer
 
     switch (choice)
     {
         case 1:
             {
                 string department = "Nexus Bank";
-                string role = "Banker";
+                string role = "banker";
              if(stafflogin(department, role))   {
                     // Login successful
                 }
@@ -40,8 +41,8 @@ do{
             }
         case 2:
             {
-                string department = "Nexus Bank ";
-                string role = "Banker_Admin";
+                string department = "Nexus Bank";
+                string role = "Chief_Financial_Officer (CFO)";
              if(stafflogin(department, role))   {
                     // Login successful
                     bankadmin(); // Call the bankadmin function to display the admin menu
@@ -85,6 +86,7 @@ void bankadmin()
 
         cout << "Enter your choice: ";
         cin >> choice;
+        cin.ignore(); // Ignore the newline character left in the buffer
 
         switch (choice)
         {
