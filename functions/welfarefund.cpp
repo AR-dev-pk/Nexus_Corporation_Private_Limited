@@ -98,7 +98,7 @@ void branchManager(string role) {
 
     cout<<endl<<endl;
     cout<<"Select an option:"<<endl;
-    cout<<"1. View Branch Welfare Fund Status"<<endl;
+    cout<<"1. View and write Branch Welfare Fund Status"<<endl;
     cout<<"2. Submit Fund Requests"<<endl;
     cout<<"3. Back to Welfare Fund Management"<<endl;
     int option;
@@ -123,17 +123,59 @@ void branchManager(string role) {
 
 void viewWelfareFundStatus(string role) {
     cout << "=============================" << endl;
-    cout << "   Welfare Fund Status" << endl;
+    cout << "    Welfare Fund Status" << endl;
     cout << "=============================" << endl;
     cout << endl;
     cout << "Here you can view the current status of the welfare fund." << endl;
 
-    // Add functionality to display welfare fund status
+   
 
     cout<<endl<<endl;
      
     if(role == "Head Manager") {
-        cout << "1. Back to Head Manager Menu" << endl;
+        ifstream file("data/welfarefund.txt");
+        
+        if(file.is_open()){
+
+            string line;
+
+            while(getline(file, line)){
+            stringstream ss(line);
+
+            getline(ss, line, '|');
+            string name = line;
+            getline(ss, line, '|');
+            string fundAmount = line;
+
+            cout << "Name: " << name << ", Fund Amount: " << fundAmount << endl;
+
+        }
+        
+     }
+     else {
+            cout << "Unable to open Welfare Fund file." << endl;
+        }
+
+        cout<<"1. Back to Head Manager Menu"<<endl;
+        cout<<"2. Back to welfare fund management"<<endl;
+        int choice;
+        cin>>choice;
+
+        switch(choice){
+            case 1: {
+                headManager();
+                break;
+            }
+            case 2: {
+                welfareFundManagement();
+                break;
+            }
+            default:
+                cout << "Invalid choice. Please try again." << endl;
+                viewWelfareFundStatus(role);
+                break;
+        }
+        
     } 
 
 
@@ -146,8 +188,56 @@ void viewWelfareFundStatus(string role) {
         if (file.is_open() && welfarefile.is_open()) {
             string line;
             while (getline(file, line)) {
-                cout << line << endl;
-                welfarefile<<line <<endl;
+                stringstream ss(line);
+            getline(ss, line, '|');
+                string hospitalName = line;
+                getline(ss, line, '|');
+                string fundAmount = line;
+
+                cout << "Hospital: " << hospitalName << ", Fund Amount: " << fundAmount << endl;
+
+                
+                welfarefile << hospitalName << "|" << fundAmount << endl;
+                
+            }
+            file.close();
+            welfarefile.close();
+
+            if(welfarefile.fail()) {
+                cout << "Error writing to Welfare Fund file." << endl;
+                return;
+            }
+        } 
+        else {
+            cout << "Unable to open hospital fund status file." << endl;
+        }
+
+       back(role);
+    }
+
+
+
+  
+
+    else if (role == "School Branch Manager") {
+
+         ofstream welfarefile("data/welfarefund.txt" , ios::app);
+       ifstream file("data/education/school_fund.txt");
+
+        if (file.is_open() && welfarefile.is_open()) {
+            string line;
+            while (getline(file, line)) {
+                stringstream ss(line);
+            getline(ss, line, '|');
+                string schoolName = line;
+                getline(ss, line, '|');
+                string fundAmount = line;
+
+                cout << "Hospital: " << schoolName << ", Fund Amount: " << fundAmount << endl;
+
+                
+                welfarefile << schoolName << "|" << fundAmount << endl;
+                
             }
             file.close();
             welfarefile.close();
@@ -162,17 +252,32 @@ void viewWelfareFundStatus(string role) {
 
         } 
         else {
-            cout << "Unable to open hospital fund status file." << endl;
+            cout << "Unable to open School fund status file." << endl;
         }
-        cout << "1. Back to Branch Manager Menu" << endl;
+        back(role);
     }
 
-
-
-  
-
-    else if (role == "School Branch Manager") {
-        cout << "1. Back to Branch Manager Menu" << endl;
     }
    
-}
+
+    void back(string role) {
+         cout << "1. Back to Branch Manager Menu" << endl;
+        cout <<"2. Back to welfare fund management"<< endl;
+        int choice;
+        cin>>choice;
+
+        switch(choice){
+            case 1: {
+                branchManager(role);
+                break;
+            }
+            case 2: {
+                welfareFundManagement();
+                break;
+            }
+            default:
+                cout << "Invalid choice. Please try again." << endl;
+                viewWelfareFundStatus(role);
+                break;
+        }
+    }
