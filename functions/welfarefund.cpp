@@ -327,7 +327,7 @@ void viewWelfareFundStatus(string role) {
 
     ofstream requestFile("data/welfarefund_requests.txt", ios::app);
     if (requestFile.is_open()) {
-        requestFile << branchName << "|" << fundAmount << "|" << role << endl;
+        requestFile << branchName << "|" << fundAmount << endl;
         requestFile.close();
         cout << "Fund request submitted successfully!" << endl;
     } else {
@@ -354,13 +354,13 @@ void approveRejectFundRequests() {
         int requestNumber = 1;
         while (getline(requestFile, line)) {
             stringstream ss(line);
-            string role, requestDetails;
-            getline(ss, role, '|');
-            getline(ss, requestDetails);
+            string branchName, fundAmount;
+            getline(ss, branchName, '|');
+            getline(ss, fundAmount, '|');
 
             cout << "Request #" << requestNumber << ": " << endl;
-            cout << "Role: " << role << endl;
-            cout << "Request Details: " << requestDetails << endl;
+            cout << "Branch Name: " << branchName << endl;
+            cout << "Fund Amount: " << fundAmount << endl;
 
             char decision;
             cout << "Approve (A) / Reject (R): ";
@@ -371,7 +371,7 @@ void approveRejectFundRequests() {
                 cout << "Request approved." << endl;
                 ofstream fundFile("data/welfarefund.txt", ios::app);
                 if (fundFile.is_open()) {
-                    fundFile << role << "|" << requestDetails << "|" << status << endl;
+                    fundFile << branchName << "|" << fundAmount << "|" << status << endl;
                     fundFile.close();
                 } 
                 
@@ -387,7 +387,7 @@ void approveRejectFundRequests() {
                 cout << "Request rejected." << endl;
                 ofstream fundFile("data/welfarefund.txt", ios::app);
                 if (fundFile.is_open()) {
-                    fundFile << role << "|" << requestDetails << "|" << status << endl;
+                    fundFile << branchName << "|" << fundAmount << "|" << status << endl;
                     fundFile.close();
                 }
                 else {
