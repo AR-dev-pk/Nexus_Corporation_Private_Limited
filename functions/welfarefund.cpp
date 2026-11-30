@@ -3,6 +3,7 @@
 #include "../headers/welfarefund.h"
 #include "../headers/login.h"
 #include "../headers/hq.h"
+#include "../headers/helperfunctions.h"
 
 void welfareFundManagement() {
     int choice;
@@ -24,31 +25,37 @@ void welfareFundManagement() {
     cout<<"4. Back to Main Menu"<<endl;
     cin >> choice;
 
+    clearScreen();
+
     switch(choice){
         case 1:{
             role = "Head Manager";
             if(stafflogin(department, role))
-                       headManager();
+            headManager();
             break;
 
         }
-        case 2:
+        case 2:  {
             role = "Hospital Branch Manager";
             if(stafflogin(department, role))
-                    branchManager(role);
+            branchManager(role);
             break;
-        case 3:
+        }
+        case 3:  {
             role = "School Branch Manager";
             if(stafflogin(department, role))
-                    branchManager(role);
+            branchManager(role);
             break;
-        case 4:
+        }
+        case 4:  {
             hq();
             break;
-        default:
+        }
+        default:  {
             cout << "Invalid choice. Please try again." << endl;
             welfareFundManagement();
             break;
+        }
     }
     
 }
@@ -71,20 +78,24 @@ void headManager() {
     int option;
     cin >> option;
 
+    clearScreen();
+
     switch(option){
         case 1:
             viewWelfareFundStatus("Head Manager");
             break;
-        case 2:
-            // Add functionality for approving/rejecting fund requests
+        case 2: {
+            approveRejectFundRequests();
             break;
+        }
         case 3:
             welfareFundManagement();
-            break;
-        default:
+            break; 
+        default:  {
             cout << "Invalid choice. Please try again." << endl;
             headManager();
             break;
+        }
     }
 }
 
@@ -103,21 +114,27 @@ void branchManager(string role) {
     cout<<"3. Back to Welfare Fund Management"<<endl;
     int option;
     cin >> option;
+    
+    clearScreen();
 
     switch(option){
-        case 1:
+        case 1:  {
             viewWelfareFundStatus(role);
             break;
-        case 2:
-            // Add functionality for submitting fund requests
+        }
+        case 2:  {
+           submitFundRequest(role);
             break;
-        case 3:
+        }
+        case 3: {
             welfareFundManagement();
             break;
-        default:
+        }
+        default:  {
             cout << "Invalid choice. Please try again." << endl;
             branchManager(role);
             break;
+        }
     }
 }
 
@@ -132,7 +149,7 @@ void viewWelfareFundStatus(string role) {
 
     cout<<endl<<endl;
      
-    if(role == "Head Manager") {
+    if(role == "Head Manager" || role == "Admin" || role == "CEO") {
         ifstream file("data/welfarefund.txt");
         
         if(file.is_open()){
@@ -155,6 +172,9 @@ void viewWelfareFundStatus(string role) {
      else {
             cout << "Unable to open Welfare Fund file." << endl;
         }
+         
+        pauseScreen();
+        clearScreen();
 
         cout<<"1. Back to Head Manager Menu"<<endl;
         cout<<"2. Back to welfare fund management"<<endl;
@@ -170,10 +190,11 @@ void viewWelfareFundStatus(string role) {
                 welfareFundManagement();
                 break;
             }
-            default:
+            default: {
                 cout << "Invalid choice. Please try again." << endl;
                 viewWelfareFundStatus(role);
                 break;
+            }
         }
         
     } 
@@ -205,12 +226,14 @@ void viewWelfareFundStatus(string role) {
 
             if(welfarefile.fail()) {
                 cout << "Error writing to Welfare Fund file." << endl;
-                return;
             }
         } 
         else {
             cout << "Unable to open hospital fund status file." << endl;
         }
+
+        pauseScreen();
+        clearScreen();
 
        back(role);
     }
@@ -233,7 +256,7 @@ void viewWelfareFundStatus(string role) {
                 getline(ss, line, '|');
                 string fundAmount = line;
 
-                cout << "Hospital: " << schoolName << ", Fund Amount: " << fundAmount << endl;
+                cout << "School: " << schoolName << ", Fund Amount: " << fundAmount << endl;
 
                 
                 welfarefile << schoolName << "|" << fundAmount << endl;
@@ -244,16 +267,15 @@ void viewWelfareFundStatus(string role) {
 
             if(welfarefile.fail()) {
                 cout << "Error writing to Welfare Fund file." << endl;
-                return;
             }
-            
-
-        
-
         } 
         else {
             cout << "Unable to open School fund status file." << endl;
         }
+
+        pauseScreen();
+        clearScreen();
+
         back(role);
     }
 
@@ -265,6 +287,8 @@ void viewWelfareFundStatus(string role) {
         cout <<"2. Back to welfare fund management"<< endl;
         int choice;
         cin>>choice;
+
+        clearScreen();
 
         switch(choice){
             case 1: {
@@ -281,3 +305,110 @@ void viewWelfareFundStatus(string role) {
                 break;
         }
     }
+
+
+
+
+ void submitFundRequest(string role) {
+    cout << "=============================" << endl;
+    cout << "   Submit Fund Request" << endl;
+    cout << "=============================" << endl;
+    cout << endl;
+    cout << "Here you can submit a fund request for your branch." << endl;
+
+    string branchName, fundAmount;
+
+    cout << "Enter Branch Name: ";
+    cin.ignore();
+    getline(cin, branchName);
+
+    cout << "Enter Fund Amount: ";
+    getline(cin, fundAmount);
+
+    ofstream requestFile("data/welfarefund_requests.txt", ios::app);
+    if (requestFile.is_open()) {
+        requestFile << branchName << "|" << fundAmount << "|" << role << endl;
+        requestFile.close();
+        cout << "Fund request submitted successfully!" << endl;
+    } else {
+        cout << "Unable to open fund request file." << endl;
+    }
+
+    pauseScreen();
+    clearScreen();
+
+    back(role);
+}
+
+
+void approveRejectFundRequests() {
+    cout << "=============================" << endl;
+    cout << "   Approve/Reject Fund Requests" << endl;
+    cout << "=============================" << endl;
+    cout << endl;
+    cout << "Here you can approve or reject fund requests submitted by branch managers." << endl;
+
+    ifstream requestFile("data/welfarefund_requests.txt");
+    if (requestFile.is_open()) {
+        string line;
+        int requestNumber = 1;
+        while (getline(requestFile, line)) {
+            stringstream ss(line);
+            string role, requestDetails;
+            getline(ss, role, '|');
+            getline(ss, requestDetails);
+
+            cout << "Request #" << requestNumber << ": " << endl;
+            cout << "Role: " << role << endl;
+            cout << "Request Details: " << requestDetails << endl;
+
+            char decision;
+            cout << "Approve (A) / Reject (R): ";
+            cin >> decision;
+
+            if (decision == 'A' || decision == 'a') {
+                string status = "Approved";
+                cout << "Request approved." << endl;
+                ofstream fundFile("data/welfarefund.txt", ios::app);
+                if (fundFile.is_open()) {
+                    fundFile << role << "|" << requestDetails << "|" << status << endl;
+                    fundFile.close();
+                } 
+                
+                
+                else {
+                    cout << "Unable to open welfare fund file." << endl;
+                }
+            }
+            
+            
+            else if (decision == 'R' || decision == 'r') {
+                string status = "Rejected";
+                cout << "Request rejected." << endl;
+                ofstream fundFile("data/welfarefund.txt", ios::app);
+                if (fundFile.is_open()) {
+                    fundFile << role << "|" << requestDetails << "|" << status << endl;
+                    fundFile.close();
+                }
+                else {
+                    cout << "Unable to open welfare fund file." << endl;
+                }
+            } 
+            
+            
+            else {
+                cout << "Invalid input. Skipping this request." << endl;
+            }
+
+            requestNumber++;
+        }
+        requestFile.close();
+    } else {
+        cout << "Unable to open fund requests file." << endl;
+    }
+
+    pauseScreen();
+    clearScreen();
+
+    headManager();
+}

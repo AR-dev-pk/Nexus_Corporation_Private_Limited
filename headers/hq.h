@@ -10,4 +10,16 @@
 using namespace std;
 
 void hq();
-void hqadmin();
+void ceo();
+void admin();
+void staff();
+void manageStaffAccounts();
+void viewCompanyReports();
+void viewCompanyOperations();
+void approveRejectfundRequests();
+void appointManagers();
+void appointExecutives();
+void viewWelfareFundStatus(string role);
+void welfareFundManagement();
+void viewAssignedTasks();
+void updateTaskStatus();

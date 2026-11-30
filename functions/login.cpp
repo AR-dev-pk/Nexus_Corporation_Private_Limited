@@ -64,7 +64,7 @@ bool userlogin(string department){
 
 bool userlogout(){
     cout << "You have been logged out." << endl;
-    // Perform any necessary cleanup or session termination
+    
     return true;
 }
 
@@ -96,7 +96,7 @@ bool userforgotpassword(string department){
     if (found) {
         cout << "Enter new password: ";
         cin >> login.password;
-        cin.ignore(); // Ignore the newline character left in the buffer
+        cin.ignore(); 
 
        
         ofstream tempFile("data/temp.txt");
