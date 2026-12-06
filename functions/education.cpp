@@ -598,7 +598,3 @@ void studentmenu()
 
     } while(option != 8);
 }
-int main() {
-    education();
-    return 0;
-}
