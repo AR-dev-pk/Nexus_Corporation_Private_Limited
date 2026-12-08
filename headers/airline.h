@@ -9,6 +9,31 @@
 #include <string>
 using namespace std;
 
-
+//Main Functions 
 void airline();
 void airlineadmin();
+
+//Main airline operations 
+void airlineOperationsMenu();
+
+//Flight Management
+void flightManagement();
+void addFlight();
+void displayFlight();
+void searchFlight(int id);
+void searchFlight(string destination);
+void updateFlight();
+
+//Passenger Management 
+void passengerManagement();
+void registerPassenger();
+void displayPassengers();
+void searchPassenger(int id);
+
+//Ticket Management 
+void ticketBooking();
+void ticketCancellation();
+
+//Revenue Reports 
+void revenueReports();
+float calculateRevenue(int index);
