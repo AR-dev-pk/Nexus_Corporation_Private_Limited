@@ -14,7 +14,7 @@ void airline();
 void airlineadmin();
 
 //Main airline operations 
-void airlineOperationsMenu();
+void airlineOperationsMenu(int isCAO);
 
 //Flight Management
 void flightManagement();
