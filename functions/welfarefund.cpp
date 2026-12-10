@@ -109,7 +109,7 @@ void branchManager(string role) {
 
     cout<<endl<<endl;
     cout<<"Select an option:"<<endl;
-    cout<<"1. View and write Branch Welfare Fund Status"<<endl;
+    cout<<"1. Approve/Reject Help Fund Requests"<<endl;
     cout<<"2. Submit Fund Requests"<<endl;
     cout<<"3. Back to Welfare Fund Management"<<endl;
     int option;
@@ -198,10 +198,11 @@ void viewWelfareFundStatus(string role) {
         }
         
     } 
+}
 
+void helpFundRequest(string role) {
 
-
-    else if (role == "Hospital Branch Manager") {
+    if (role == "Hospital Branch Manager") {
 
         ofstream welfarefile("data/welfarefund.txt" , ios::app);
        ifstream file("data/hospital/hospital_fund.txt");
@@ -214,11 +215,18 @@ void viewWelfareFundStatus(string role) {
                 string hospitalName = line;
                 getline(ss, line, '|');
                 string fundAmount = line;
+                getline(ss, line, '|');
+                string status = line;
 
-                cout << "Hospital: " << hospitalName << ", Fund Amount: " << fundAmount << endl;
+                cout << "Hospital: " << hospitalName << ", Fund Amount: " << fundAmount << ", Status: " << status << endl;
+
+                if (status != "Pending") {
+                    cout << "This fund status has already been processed." << endl;
+                    continue;
+                }
 
                 
-                welfarefile << hospitalName << "|" << fundAmount << endl;
+                welfarefile << hospitalName << "|" << fundAmount << "|" << status << endl;
                 
             }
             file.close();
@@ -255,11 +263,17 @@ void viewWelfareFundStatus(string role) {
                 string schoolName = line;
                 getline(ss, line, '|');
                 string fundAmount = line;
+                getline(ss, line, '|');
+                string status = line;
 
-                cout << "School: " << schoolName << ", Fund Amount: " << fundAmount << endl;
+                cout << "School: " << schoolName << ", Fund Amount: " << fundAmount << ", Status: " << status << endl;
 
-                
-                welfarefile << schoolName << "|" << fundAmount << endl;
+                if (status != "Pending") {
+                    cout << "This fund status has already been processed." << endl;
+                    continue;
+                }
+
+                welfarefile << schoolName << "|" << fundAmount << "|" << status << endl;
                 
             }
             file.close();
@@ -324,10 +338,11 @@ void viewWelfareFundStatus(string role) {
 
     cout << "Enter Fund Amount: ";
     getline(cin, fundAmount);
+    string status = "Pending";
 
     ofstream requestFile("data/welfarefund_requests.txt", ios::app);
     if (requestFile.is_open()) {
-        requestFile << branchName << "|" << fundAmount << endl;
+        requestFile << branchName << "|" << fundAmount << "|" << status << endl;
         requestFile.close();
         cout << "Fund request submitted successfully!" << endl;
     } else {
@@ -354,13 +369,20 @@ void approveRejectFundRequests() {
         int requestNumber = 1;
         while (getline(requestFile, line)) {
             stringstream ss(line);
-            string branchName, fundAmount;
+            string branchName, fundAmount, status;
             getline(ss, branchName, '|');
             getline(ss, fundAmount, '|');
+            getline(ss, status, '|');
 
             cout << "Request #" << requestNumber << ": " << endl;
             cout << "Branch Name: " << branchName << endl;
             cout << "Fund Amount: " << fundAmount << endl;
+            cout << "Status: " << status << endl;
+            if (status != "Pending") {
+                cout << "This request has already been processed." << endl;
+                requestNumber++;
+                continue;
+            }
 
             char decision;
             cout << "Approve (A) / Reject (R): ";

@@ -11,3 +11,9 @@ using namespace std;
 
 void education();
 void educationadmin();
+void principalmenu();
+void coordinatormenu();
+void classteachermenu();
+void registrationofficemenu();
+void accountsmenu();
+void studentmenu();
