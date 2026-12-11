@@ -4,16 +4,53 @@
 // Roll no : BSSE-26026
 // module : Nexus Educational System 
 // Functions declarations for education.cpp file
+#ifndef FUNCTION_H
+#define FUNCTION_H
 
-#include <iostream>
 #include <string>
 using namespace std;
 
-void education();
-void educationadmin();
+// Principal / Coordinator functions
+void assignClassTeacher();
+void viewAllClasses();
+void viewTeacherAssignments();
+
+void createTimetable();
+void viewClassTimetable();
+void updateTimetable();
+
+// Class Teacher functions
+void markAttendance(int classNumber);
+void viewAttendance(int classNumber);
+void addStudentMarks(int classNumber);
+void viewStudentGrades(int classNumber);
+
+// Registration Office functions
+void registerStudent();
+void viewRegisteredStudents();
+void searchStudent();
+
+// Accounts Office functions
+void calculateTotalRevenue();
+void setClassFees();
+void viewClassFees();
+void requestScholarship();
+void viewScholarshipRequests();
+
+// Student Portal functions
+void viewMyFeeStatus(int studentID);
+void viewMyAttendance(int studentID);
+void viewMyGrades(int studentID);
+void studentPortal();
+
+// Menus
 void principalmenu();
 void coordinatormenu();
-void classteachermenu();
-void registrationofficemenu();
-void accountsmenu();
-void studentmenu();
+void classTeacherMenu(int classNumber);
+void registrationOfficeMenu();
+void accountsOfficeMenu();
+
+// Main Education module function
+void education();
+
+#endif
