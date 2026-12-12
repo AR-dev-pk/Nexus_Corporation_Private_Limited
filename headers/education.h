@@ -4,9 +4,6 @@
 // Roll no : BSSE-26026
 // module : Nexus Educational System 
 // Functions declarations for education.cpp file
-#ifndef FUNCTION_H
-#define FUNCTION_H
-
 #include <string>
 using namespace std;
 
@@ -34,6 +31,7 @@ void searchStudent();
 void calculateTotalRevenue();
 void setClassFees();
 void viewClassFees();
+void recordStudentPayment();
 void requestScholarship();
 void viewScholarshipRequests();
 
@@ -49,8 +47,7 @@ void coordinatormenu();
 void classTeacherMenu(int classNumber);
 void registrationOfficeMenu();
 void accountsOfficeMenu();
+void educationAdminMenu();
 
 // Main Education module function
 void education();
-
-#endif

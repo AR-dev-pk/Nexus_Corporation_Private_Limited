@@ -2,8 +2,9 @@
 Username|Password|Role|Department
 Abdul Rehman|Bsse26001|Chief Executive Officer (CEO)|HQ
 Jahanzaib Ather|Bsse26026|Chief Educational Officer (CEdO)|Nexus Educational System
-Muhammad Aadil Asghar |Bsse26034|Chief Medical Officer (CMO)|Nexus Medical System
+Muhammad Aadil Asghar|Bsse26034|Chief Medical Officer (CMO)|Nexus Medical System
 Muhammad Hassan Nisar|Bsse26030|Chief Financial Officer (CFO)|Nexus Financial System
 Zunaira Anwar|Bsse26005|Chief Aviation Officer (CAO)|Nexus Aviation System
 Abdullah|Bsse25050|Admin|HQ
 Suleman|Bsse26007|Head Manager|Welfare Fund
+Saad Saqib|Bsse26011|Account Officer|HQ

@@ -20,9 +20,11 @@ struct staff{
     string department;
 };
 
+extern string currentStaffUsername;
+extern string currentUserUsername;
 
 
-bool usernewlogin(string department);
+
 bool userlogin(string department);
 bool userlogout();
 bool userforgotpassword(string department);
@@ -31,8 +33,8 @@ bool displayuseraccounts(string department);
 
 
 bool staffnewlogin(string department, string role);
+// Allows retrying a failed login or changing the password before retrying.
 bool stafflogin(string department, string role);
-bool stafflogout();
 bool staffforgotpassword(string department, string role);
 bool staffdeleteaccount(string department, string role);
 bool displaystaffaccounts(string department);

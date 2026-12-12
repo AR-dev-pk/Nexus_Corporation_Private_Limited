@@ -3,151 +3,17 @@
 // // Module      : Nexus Bank
 // // Functions for Nexus Bank will written here
 
-// #include "../headers/bank.h"
-// #include "../headers/login.h"
-
-// void bank()
-// {
-//     int choice;
-
-// do{
-//     cout << "===================================" << endl;
-//     cout << "         Nexus Bank" << endl;
-//     cout << "===================================" << endl;
-//     cout << endl;
-//     cout << "Welcome to Nexus Bank!" << endl;
-//     cout << "This is the main hub for managing all banking operations." << endl;
-//     cout << "You can perform administrative tasks and oversee financial services." << endl;
-
-//     cout << "Please select an option:" << endl;
-//     cout << "1. Login as Banker" << endl;  
-//     cout <<"2. Login as Chief Financial Officer (CFO)"<<endl;  
-//     cout << "3. Exit" << endl;
-
-//     cout << "Enter your choice: ";
-//     cin >> choice;
-//     cin.ignore(); // Ignore the newline character left in the buffer
-
-//     switch (choice)
-//     {
-//         case 1:
-//             {
-//                 string department = "Nexus Bank";
-//                 string role = "banker";
-//              if(stafflogin(department, role))   {
-//                     // Login successful
-//                 }
-//             break;
-//             }
-//         case 2:
-//             {
-//                 string department = "Nexus Bank";
-//                 string role = "Chief_Financial_Officer (CFO)";
-//              if(stafflogin(department, role))   {
-//                     // Login successful
-//                     bankadmin(); // Call the bankadmin function to display the admin menu
-//                 }
-//             break;
-//             }
-        
-//         case 3:
-//             {
-//                 cout << "Exiting the program. Goodbye!" << endl;
-//                 break;
-//             }
-//         default:
-//             {
-//                 cout<<"Invalid choice. Please try again."<<endl;
-//             }
-//         }
-// }
-// while (choice != 3);
-// }
 
 
 
-// void bankadmin()
-// {
-//     int choice;
-//     do {
-//         cout << "===================================" << endl;
-//         cout << "         Nexus Bank Admin" << endl;
-//         cout << "===================================" << endl;
-//         cout << endl;
-//         cout << "Welcome to Nexus Bank Admin!" << endl;
-//         cout << "This is the main hub for managing all banking administrative operations." << endl;
-//         cout << "You can perform administrative tasks and oversee banking services." << endl;
+#include "../headers/bank.h"
+#include "../headers/login.h"
+#include "../headers/helperfunctions.h"
+#include <sstream>
+#include <limits>
 
-//         cout << "Please select an option:" << endl;
-//         cout << "1. New Banker Login" << endl;  
-//         cout <<"2. Delete Banker Login"<<endl;  
-//         cout << "3. Display Banker Login" << endl;
-//         cout << "4. Back" << endl;
-
-//         cout << "Enter your choice: ";
-//         cin >> choice;
-//         cin.ignore(); // Ignore the newline character left in the buffer
-
-//         switch (choice)
-//         {
-//             case 1:
-//                 {
-//                     string department = "Nexus Bank";
-//                     string role = "Banker";
-//                  if(staffnewlogin(department, role))   {
-//                         // New Banker login successful
-//                     }
-//                 break;
-//                 }
-//             case 2:
-//                 {
-//                     string department = "Nexus Bank";
-//                     string role = "Banker";
-//                  if(staffdeleteaccount(department, role))   {
-//                         // Banker account deleted successfully
-//                     }
-//                 break;
-//                 }
-//             case 3:
-//                 {
-//                     string department = "Nexus Bank";
-//                  if(displaystaffaccounts(department))   {
-//                         // Display Banker accounts successful
-//                     }
-//                 break;
-//                 }
-//             case 4:
-//                 {
-//                     cout << "Going back to the main menu." << endl;
-//                     bank(); // Call the bank function again to display the main menu
-//                 break;
-//                 }
-//             default:
-//                 {
-//                     cout<<"Invalid choice. Please try again."<<endl;
-//                 }
-//         }
-//     } while (choice != 4);
-// }
-    
-
-
-#include <iostream>
-#include <fstream>
-#include <string>
-#include "headers/bank.h"
-
-using namespace std;
 
 const int SIZE = 20;
-
-struct Account {
-    int accountNumber;
-    string accountName;
-    string accountType;
-    double balance;
-};
-
 Account accounts[SIZE];
 
 int accountCount = 0;
@@ -170,10 +36,39 @@ int findAccount(int number) {
     return -1;
 }
 
-// Save accounts
-void saveAccounts() {
+bool addDefaultAccount(int number, string name, string type, double balance)
+{
+    if (findAccount(number) != -1) return false;
+    if (accountCount >= SIZE) return false;
+    accounts[accountCount] = {number, name, type, balance};
+    accountCount++;
+    return true;
+}
 
-    ofstream file("Data/bank.txt");
+bool transactionExists(string reference)
+{
+    ifstream file("data/bank/bank_transactions.txt");
+    string line;
+    while (getline(file, line))
+    {
+        stringstream ss(line);
+        int number;
+        string type, savedReference;
+        double amount;
+        ss >> number >> type >> amount >> savedReference;
+        if (savedReference == reference) return true;
+    }
+    return false;
+}
+
+// Save accounts
+bool saveAccounts() {
+
+    ofstream file("data/bank/bank_accounts.txt");
+    if (!file.is_open()) {
+        cout << "Unable to save bank accounts." << endl;
+        return false;
+    }
 
     for(int i = 0; i < accountCount; i++) {
 
@@ -184,17 +79,23 @@ void saveAccounts() {
     }
 
     file.close();
+    return true;
 }
 
 // Save financial data
-void saveFinance() {
+bool saveFinance() {
 
-    ofstream file("Data/bank_finance.txt");
+    ofstream file("data/bank/bank_finance.txt");
+    if (!file.is_open()) {
+        cout << "Unable to save bank finance." << endl;
+        return false;
+    }
 
     file << bankRevenue << endl;
     file << bankExpenses << endl;
 
     file.close();
+    return true;
 }
 
 // Load bank data
@@ -204,11 +105,11 @@ void loadBankData() {
         return;
     }
 
-    ifstream file("Data/bank.txt");
+    ifstream file("data/bank/bank_accounts.txt");
 
     if(file) {
 
-        while(file >> accounts[accountCount].accountNumber
+        while(accountCount < SIZE && file >> accounts[accountCount].accountNumber
                    >> accounts[accountCount].accountName
                    >> accounts[accountCount].accountType
                    >> accounts[accountCount].balance) {
@@ -223,20 +124,15 @@ void loadBankData() {
         file.close();
     }
 
-    // Default accounts
-    if(accountCount == 0) {
+    bool accountsChanged = false;
+    accountsChanged = addDefaultAccount(1000, "HQ_Welfare", "Welfare", 0) || accountsChanged;
+    accountsChanged = addDefaultAccount(1001, "HQ_Main", "Corporate", 0) || accountsChanged;
+    accountsChanged = addDefaultAccount(2001, "Hospital", "Hospital", 0) || accountsChanged;
+    accountsChanged = addDefaultAccount(3001, "Education", "Education", 0) || accountsChanged;
+    accountsChanged = addDefaultAccount(4001, "Airline", "Airline", 0) || accountsChanged;
+    if (accountsChanged) saveAccounts();
 
-        accounts[0] = {1000, "HQ_Welfare", "Welfare", 50000};
-        accounts[1] = {1001, "HQ_Main", "Corporate", 100000};
-        accounts[2] = {2001, "Hospital", "Hospital", 0};
-        accounts[3] = {3001, "Education", "Education", 0};
-
-        accountCount = 4;
-
-        saveAccounts();
-    }
-
-    ifstream finance("Data/bank_finance.txt");
+    ifstream finance("data/bank/bank_finance.txt");
 
     if(finance) {
         finance >> bankRevenue;
@@ -248,15 +144,22 @@ void loadBankData() {
 }
 
 // Record transaction
-void recordTransaction(int number, string type, double amount) {
+bool recordTransaction(int number, string type, double amount, string reference = "") {
 
-    ofstream file("Data/transactions.txt", ios::app);
+    ofstream file("data/bank/bank_transactions.txt", ios::app);
+    if (!file.is_open()) {
+        cout << "Unable to record bank transaction." << endl;
+        return false;
+    }
 
     file << number << " "
          << type << " "
-         << amount << endl;
+         << amount;
+    if (!reference.empty()) file << " " << reference;
+    file << endl;
 
     file.close();
+    return file.good();
 }
 
 // Display accounts
@@ -287,7 +190,7 @@ void createAccount() {
 
     loadBankData();
 
-    if(accountCount == SIZE) {
+    if(accountCount >= SIZE) {
         cout << "Account limit reached!\n";
         return;
     }
@@ -295,7 +198,12 @@ void createAccount() {
     int number;
 
     cout << "Enter account number: ";
-    cin >> number;
+    readChoice(number);
+
+    if (number <= 0) {
+        cout << "Account number must be positive!\n";
+        return;
+    }
 
     if(findAccount(number) != -1) {
         cout << "Account already exists!\n";
@@ -314,7 +222,11 @@ void createAccount() {
 
     accountCount++;
 
-    saveAccounts();
+    if (!saveAccounts()) {
+        accountCount--;
+        cout << "Unable to save the new account." << endl;
+        return;
+    }
 
     cout << "Account created successfully!\n";
 }
@@ -328,7 +240,7 @@ void depositMoney() {
     double amount;
 
     cout << "Enter account number: ";
-    cin >> number;
+    readChoice(number);
 
     int index = findAccount(number);
 
@@ -338,18 +250,25 @@ void depositMoney() {
     }
 
     cout << "Enter amount: ";
-    cin >> amount;
-
-    if(amount <= 0) {
-        cout << "Invalid amount!\n";
-        return;
+    while (!(cin >> amount) || amount <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive amount: ";
     }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
     accounts[index].balance += amount;
-
-    recordTransaction(number, "Deposit", amount);
-
-    saveAccounts();
+    if (!saveAccounts()) {
+        accounts[index].balance -= amount;
+        cout << "Unable to save the deposit." << endl;
+        return;
+    }
+    if (!recordTransaction(number, "Deposit", amount)) {
+        accounts[index].balance -= amount;
+        saveAccounts();
+        cout << "Unable to record the deposit." << endl;
+        return;
+    }
 
     cout << "Money deposited successfully!\n";
 }
@@ -363,7 +282,7 @@ void withdrawMoney() {
     double amount;
 
     cout << "Enter account number: ";
-    cin >> number;
+    readChoice(number);
 
     int index = findAccount(number);
 
@@ -373,21 +292,30 @@ void withdrawMoney() {
     }
 
     cout << "Enter amount: ";
-    cin >> amount;
-
-    if(amount <= 0) {
-        cout << "Invalid amount!\n";
+    while (!(cin >> amount) || amount <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive amount: ";
     }
-    else if(amount > accounts[index].balance) {
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    if(amount > accounts[index].balance) {
         cout << "Insufficient balance!\n";
     }
     else {
 
         accounts[index].balance -= amount;
-
-        recordTransaction(number, "Withdrawal", amount);
-
-        saveAccounts();
+        if (!saveAccounts()) {
+            accounts[index].balance += amount;
+            cout << "Unable to save the withdrawal." << endl;
+            return;
+        }
+        if (!recordTransaction(number, "Withdrawal", amount)) {
+            accounts[index].balance += amount;
+            saveAccounts();
+            cout << "Unable to record the withdrawal." << endl;
+            return;
+        }
 
         cout << "Withdrawal successful!\n";
     }
@@ -402,10 +330,10 @@ void transferMoney() {
     double amount;
 
     cout << "Enter sender account number: ";
-    cin >> sender;
+    readChoice(sender);
 
     cout << "Enter receiver account number: ";
-    cin >> receiver;
+    readChoice(receiver);
 
     int s = findAccount(sender);
     int r = findAccount(receiver);
@@ -421,28 +349,46 @@ void transferMoney() {
     }
 
     cout << "Enter transfer amount: ";
-    cin >> amount;
+    while (!(cin >> amount) || amount <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive amount: ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
     double fee = 10;
 
-    if(amount <= 0) {
-        cout << "Invalid amount!\n";
-    }
-    else if(accounts[s].balance < amount + fee) {
+    if(accounts[s].balance < amount + fee) {
         cout << "Insufficient balance!\n";
     }
     else {
 
+        double oldRevenue = bankRevenue;
         accounts[s].balance -= amount + fee;
         accounts[r].balance += amount;
 
         bankRevenue += fee;
 
-        recordTransaction(sender, "Transfer_Out", amount);
-        recordTransaction(receiver, "Transfer_In", amount);
+        if (!saveAccounts() || !saveFinance()) {
+            accounts[s].balance += amount + fee;
+            accounts[r].balance -= amount;
+            bankRevenue = oldRevenue;
+            saveAccounts();
+            saveFinance();
+            cout << "Unable to save the transfer." << endl;
+            return;
+        }
 
-        saveAccounts();
-        saveFinance();
+        if (!recordTransaction(sender, "Transfer_Out", amount) ||
+            !recordTransaction(receiver, "Transfer_In", amount)) {
+            accounts[s].balance += amount + fee;
+            accounts[r].balance -= amount;
+            bankRevenue = oldRevenue;
+            saveAccounts();
+            saveFinance();
+            cout << "Unable to record the transfer." << endl;
+            return;
+        }
 
         cout << "Transfer successful!\n";
         cout << "Transfer fee: Rs. " << fee << endl;
@@ -457,7 +403,7 @@ void checkBalance() {
     int number;
 
     cout << "Enter account number: ";
-    cin >> number;
+    readChoice(number);
 
     int index = findAccount(number);
 
@@ -483,7 +429,7 @@ void calculateInterest() {
     double rate, years;
 
     cout << "Enter account number: ";
-    cin >> number;
+    readChoice(number);
 
     int index = findAccount(number);
 
@@ -493,27 +439,42 @@ void calculateInterest() {
     }
 
     cout << "Enter interest rate: ";
-    cin >> rate;
+    while (!(cin >> rate) || rate < 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a non-negative rate: ";
+    }
 
     cout << "Enter time in years: ";
-    cin >> years;
-
-    if(rate < 0 || years <= 0) {
-        cout << "Invalid information!\n";
-        return;
+    while (!(cin >> years) || years <= 0) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive number of years: ";
     }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
     double interest =
         (accounts[index].balance * rate * years) / 100;
 
+    double oldExpenses = bankExpenses;
     accounts[index].balance += interest;
-
     bankExpenses += interest;
-
-    recordTransaction(number, "Interest", interest);
-
-    saveAccounts();
-    saveFinance();
+    if (!saveAccounts() || !saveFinance()) {
+        accounts[index].balance -= interest;
+        bankExpenses = oldExpenses;
+        saveAccounts();
+        saveFinance();
+        cout << "Unable to save the interest calculation." << endl;
+        return;
+    }
+    if (!recordTransaction(number, "Interest", interest)) {
+        accounts[index].balance -= interest;
+        bankExpenses = oldExpenses;
+        saveAccounts();
+        saveFinance();
+        cout << "Unable to record the interest." << endl;
+        return;
+    }
 
     cout << "Interest: Rs. " << interest << endl;
 
@@ -524,33 +485,46 @@ void calculateInterest() {
 // Display transaction history
 void displayTransactions() {
 
-    ifstream file("Data/transactions.txt");
+    ifstream file("data/bank/bank_transactions.txt");
 
     if(!file) {
         cout << "No transactions available!\n";
         return;
     }
 
-    int number;
-    string type;
-    double amount;
+    string line;
+    bool found = false;
 
     cout << "\n===== TRANSACTION HISTORY =====\n";
 
-    while(file >> number >> type >> amount) {
-
-        cout << "\nAccount Number: " << number;
-        cout << "\nTransaction: " << type;
-        cout << "\nAmount: Rs. " << amount << endl;
+    while(getline(file, line)) {
+        stringstream ss(line);
+        int number;
+        string type, reference;
+        double amount;
+        if (ss >> number >> type >> amount) {
+            ss >> reference;
+            cout << "\nAccount Number: " << number;
+            cout << "\nTransaction: " << type;
+            cout << "\nAmount: Rs. " << amount;
+            if (!reference.empty()) cout << "\nReference: " << reference;
+            cout << endl;
+            found = true;
+        }
     }
+
+    if (!found) cout << "No transactions recorded." << endl;
 
     file.close();
 }
 
 // Hospital welfare payment
-bool payHospitalBillFromWelfare(double amount) {
+bool payHospitalBillFromWelfare(double amount, string requestId) {
 
     loadBankData();
+
+    string reference = requestId.empty() ? "" : "WELFARE_" + requestId;
+    if (!reference.empty() && transactionExists(reference)) return true;
 
     int fund = findAccount(1000);
     int hospital = findAccount(2001);
@@ -566,18 +540,28 @@ bool payHospitalBillFromWelfare(double amount) {
     accounts[fund].balance -= amount;
     accounts[hospital].balance += amount;
 
-    recordTransaction(1000, "Hospital_Welfare", amount);
-    recordTransaction(2001, "Hospital_Payment", amount);
-
-    saveAccounts();
+    if (!saveAccounts()) {
+        accounts[fund].balance += amount;
+        accounts[hospital].balance -= amount;
+        return false;
+    }
+    if (!recordTransaction(1000, "Hospital_Welfare_Transfer_2001", amount, reference)) {
+        accounts[fund].balance += amount;
+        accounts[hospital].balance -= amount;
+        saveAccounts();
+        return false;
+    }
 
     return true;
 }
 
 // Education scholarship payment
-bool payEducationScholarshipFromWelfare(double amount) {
+bool payEducationScholarshipFromWelfare(double amount, string requestId) {
 
     loadBankData();
+
+    string reference = requestId.empty() ? "" : "WELFARE_" + requestId;
+    if (!reference.empty() && transactionExists(reference)) return true;
 
     int fund = findAccount(1000);
     int education = findAccount(3001);
@@ -593,12 +577,132 @@ bool payEducationScholarshipFromWelfare(double amount) {
     accounts[fund].balance -= amount;
     accounts[education].balance += amount;
 
-    recordTransaction(1000, "Education_Welfare", amount);
-    recordTransaction(3001, "Education_Scholarship", amount);
-
-    saveAccounts();
+    if (!saveAccounts()) {
+        accounts[fund].balance += amount;
+        accounts[education].balance -= amount;
+        return false;
+    }
+    if (!recordTransaction(1000, "Education_Welfare_Transfer_3001", amount, reference)) {
+        accounts[fund].balance += amount;
+        accounts[education].balance -= amount;
+        saveAccounts();
+        return false;
+    }
 
     return true;
+}
+
+bool educationFeeTransactionMatches(string reference, double amount)
+{
+    stringstream amountStream;
+    amountStream << amount;
+    string expectedAmount;
+    amountStream >> expectedAmount;
+
+    ifstream file("data/bank/bank_transactions.txt");
+    string line;
+    while (getline(file, line))
+    {
+        stringstream ss(line);
+        int accountNumber;
+        string type, savedAmount, savedReference;
+        ss >> accountNumber >> type >> savedAmount >> savedReference;
+        if (savedReference == reference)
+            return accountNumber == 3001 && type == "Education_Fee" && savedAmount == expectedAmount;
+    }
+    return false;
+}
+
+bool recordEducationFeePayment(double amount, int studentID, int paymentNumber)
+{
+    loadBankData();
+    int education = findAccount(3001);
+    if (education == -1 || amount <= 0 || studentID <= 0 || paymentNumber <= 0) return false;
+
+    stringstream referenceStream;
+    referenceStream << "EDUCATION_FEE_" << studentID << "_" << paymentNumber;
+    string reference = referenceStream.str();
+    if (transactionExists(reference))
+        return educationFeeTransactionMatches(reference, amount);
+
+    accounts[education].balance += amount;
+    if (!saveAccounts())
+    {
+        accounts[education].balance -= amount;
+        return false;
+    }
+
+    if (!recordTransaction(3001, "Education_Fee", amount, reference))
+    {
+        if (educationFeeTransactionMatches(reference, amount)) return true;
+        accounts[education].balance -= amount;
+        if (!saveAccounts())
+            cout << "Warning: unable to restore the Education account after the transaction failed." << endl;
+        return false;
+    }
+
+    return true;
+}
+
+bool recordAirlineTicketPayment(double amount, int ticketID, bool refund)
+{
+    loadBankData();
+    int airline = findAccount(4001);
+    if (airline == -1 || amount <= 0) return false;
+
+    stringstream saleStream, refundStream;
+    saleStream << "AIRLINE_" << ticketID << "_SALE";
+    refundStream << "AIRLINE_" << ticketID << "_REFUND";
+    string saleReference = saleStream.str();
+    string refundReference = refundStream.str();
+    if (refund)
+    {
+        if (!transactionExists(saleReference)) return false;
+        if (transactionExists(refundReference)) return true;
+        if (accounts[airline].balance < amount) return false;
+        accounts[airline].balance -= amount;
+        if (!saveAccounts()) {
+            accounts[airline].balance += amount;
+            return false;
+        }
+        recordTransaction(accounts[airline].accountNumber, "Ticket_Refund", amount, refundReference);
+        if (!transactionExists(refundReference)) {
+            accounts[airline].balance += amount;
+            saveAccounts();
+            return false;
+        }
+        return true;
+    }
+
+    if (transactionExists(saleReference)) return true;
+    accounts[airline].balance += amount;
+    if (!saveAccounts()) {
+        accounts[airline].balance -= amount;
+        return false;
+    }
+    recordTransaction(accounts[airline].accountNumber, "Ticket_Sale", amount, saleReference);
+    if (!transactionExists(saleReference)) {
+        accounts[airline].balance -= amount;
+        saveAccounts();
+        return false;
+    }
+    return true;
+}
+
+double getWelfareFundBalance()
+{
+    loadBankData();
+    int fund = findAccount(1000);
+    if (fund == -1) return 0;
+    return accounts[fund].balance;
+}
+
+double getBankAccountBalance(int accountNumber)
+{
+    loadBankData();
+    int index = findAccount(accountNumber);
+    if (index == -1) return 0;
+    return accounts[index].balance;
 }
 
 // Bank revenue
@@ -626,6 +730,12 @@ double getBankProfit() {
 // Bank menu
 void bankMenu() {
 
+    cout << "Bank login requires the HQ appointed Chief Financial Officer." << endl;
+    if (!stafflogin("Nexus Financial System", "Chief Financial Officer (CFO)")) {
+        return;
+    }
+
+    clearScreen();
     loadBankData();
 
     int choice;
@@ -645,10 +755,10 @@ void bankMenu() {
         cout << "7. Calculate Interest\n";
         cout << "8. Transaction History\n";
         cout << "9. Financial Summary\n";
-        cout << "0. Back to Headquarters\n";
+        cout << "0. Back to Main Menu\n";
 
         cout << "Enter choice: ";
-        cin >> choice;
+        readChoice(choice);
 
         switch(choice) {
 

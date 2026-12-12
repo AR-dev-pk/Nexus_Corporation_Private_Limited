@@ -1,8 +1,15 @@
- #include "../headers/helperfunctions.h"
+#include "../headers/helperfunctions.h"
 
+void readChoice(int &choice) {
+    while (!(cin >> choice)) {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a number: ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+}
 
 void clearScreen() {
-    // Clear the console screen
     #ifdef _WIN32
         system("cls");
     #else
@@ -13,6 +20,5 @@ void clearScreen() {
 void pauseScreen() {
     // Pause the console screen
     cout << "Press Enter to continue...";
-    cin.ignore( numeric_limits<streamsize>::max(), '\n');
     cin.get();
 }

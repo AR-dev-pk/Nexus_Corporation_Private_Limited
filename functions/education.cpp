@@ -5,6 +5,12 @@
 
 #include "../headers/education.h"
 #include "../headers/login.h"
+#include "../headers/helperfunctions.h"
+#include "../headers/bank.h"
+#include "../headers/welfarefund.h"
+#include <fstream>
+#include <sstream>
+#include <limits>
 using namespace std;
 void assignClassTeacher()//cordinator function to assign class teacher
 {
@@ -14,8 +20,7 @@ void assignClassTeacher()//cordinator function to assign class teacher
     cout << "\n===== ASSIGN CLASS TEACHER =====" << endl;
 
     cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
-    cin.ignore();
+    readChoice(classNumber);
 
     if (classNumber < 1 || classNumber > 10)
     {
@@ -23,21 +28,51 @@ void assignClassTeacher()//cordinator function to assign class teacher
         return;
     }
 
-    cout << "Enter Teacher Name: ";
+    cout << "Enter Teacher Username: ";
     getline(cin, teacherName);
 
-    ofstream file("teachers.txt", ios::app);// Open file in append mode
+    ifstream staffFile("data/login/staff.txt");
+    string line, username, password, role, department;
+    bool teacherFound = false;
+    while (getline(staffFile, line))
+    {
+        stringstream ss(line);
+        getline(ss, username, '|');
+        getline(ss, password, '|');
+        getline(ss, role, '|');
+        getline(ss, department, '|');
+        if (username == teacherName && role == "Teacher" && department == "Nexus Educational System")
+            teacherFound = true;
+    }
+    staffFile.close();
+    if (!teacherFound)
+    {
+        cout << "Teacher account not found." << endl;
+        return;
+    }
 
-    if (!file)
+    ifstream oldFile("data/education/teachers.txt");
+    stringstream updatedData;
+
+    int oldClass;
+    string oldTeacher;
+    while (oldFile >> oldClass)
+    {
+        oldFile.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(oldFile, oldTeacher);
+        if (oldClass != classNumber)
+            updatedData << oldClass << endl << oldTeacher << endl;
+    }
+    updatedData << classNumber << endl << teacherName << endl;
+    oldFile.close();
+    ofstream outputFile("data/education/teachers.txt");
+    if (!outputFile)
     {
         cout << "File could not be opened!" << endl;
         return;
     }
-
-    file << classNumber << endl;// Write class number to the file
-    file << teacherName << endl;// Write class number and teacher name to the file
-
-    file.close();
+    outputFile << updatedData.str();
+    outputFile.close();
 
     cout << "\nClass Teacher Assigned Successfully!" << endl;
 }
@@ -55,7 +90,7 @@ void viewTeacherAssignments()//cordinator and principal function to view teacher
     int classNumber;
     string teacherName;
 
-    ifstream file("teachers.txt");
+    ifstream file("data/education/teachers.txt");
 
     if (!file)
     {
@@ -77,6 +112,48 @@ void viewTeacherAssignments()//cordinator and principal function to view teacher
 
     file.close();
 }
+
+void educationAdminMenu()
+{
+    int choice;
+    while (true) {
+        cout << "\n===== EDUCATION ADMIN MENU =====" << endl;
+        cout << "1. Create education staff account" << endl;
+        cout << "2. View education staff accounts" << endl;
+        cout << "3. Logout" << endl;
+        readChoice(choice);
+
+        switch (choice) {
+            case 1: {
+                cout << "1. Principal" << endl;
+                cout << "2. Coordinator" << endl;
+                cout << "3. Teacher" << endl;
+                cout << "4. Registration Office" << endl;
+                cout << "5. Accounts Office" << endl;
+                int roleChoice;
+                readChoice(roleChoice);
+                switch (roleChoice) {
+                    case 1: staffnewlogin("Nexus Educational System", "Principal"); break;
+                    case 2: staffnewlogin("Nexus Educational System", "Coordinator"); break;
+                    case 3: staffnewlogin("Nexus Educational System", "Teacher"); break;
+                    case 4: staffnewlogin("Nexus Educational System", "Registration Office"); break;
+                    case 5: staffnewlogin("Nexus Educational System", "Accounts Office"); break;
+                    default: cout << "Invalid choice." << endl;
+                }
+                break;
+            }
+            case 2:
+                displaystaffaccounts("Nexus Educational System");
+                break;
+            case 3:
+                return;
+            default:
+                cout << "Invalid choice." << endl;
+        }
+        pauseScreen();
+        clearScreen();
+    }
+}
 //cordinator function to save timetable in file
 void createTimetable()
 {
@@ -91,7 +168,7 @@ void createTimetable()
 
     // Select Class
     cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
+    readChoice(classNumber);
 
     if (classNumber < 1 || classNumber > 10)
     {
@@ -108,7 +185,7 @@ void createTimetable()
     cout << "5. Friday" << endl;
 
     cout << "Enter Day Choice: ";
-    cin >> dayChoice;
+    readChoice(dayChoice);
 
     switch (dayChoice)
     {
@@ -160,7 +237,7 @@ void createTimetable()
         cout << "\nSelect Subject for Lecture "
              << i + 1 << " (1-7): ";
 
-        cin >> subjectChoice;// Get subject choice from user
+        readChoice(subjectChoice);// Get subject choice from user
 
         if (subjectChoice < 1 || subjectChoice > 7)
         {
@@ -174,22 +251,27 @@ void createTimetable()
 
     // Save Timetable in File
     
-    ofstream file("timetable.txt", ios::app);// Open file in append mode
-
-    if (!file)
-    {
-        cout << "File could not be opened!" << endl;
-        return;
+    // Replace an existing timetable for the same class and day instead of duplicating it.
+    string existingBlock;
+    ifstream oldTimetable("data/education/timetable.txt");
+    stringstream retained;
+    while (getline(oldTimetable, existingBlock)) {
+        int oldClass = 0; try { oldClass = stoi(existingBlock); } catch (...) { retained << existingBlock << endl; continue; }
+        string oldDay; if (!getline(oldTimetable, oldDay)) break;
+        string oldSubjects[7]; bool complete = true;
+        for (int j = 0; j < 7; ++j) if (!getline(oldTimetable, oldSubjects[j])) { complete = false; break; }
+        if (!complete) break;
+        if (oldClass != classNumber || oldDay != day) {
+            retained << oldClass << endl << oldDay << endl;
+            for (int j = 0; j < 7; ++j) retained << oldSubjects[j] << endl;
+        }
     }
-
-    file << classNumber << endl;// Write class number to the file
-    file << day << endl;
-
-    for (int i = 0; i < 7; i++)
-    {
-        file << subjects[selectedSubjects[i] - 1] << endl;
-    }
-
+    oldTimetable.close();
+    retained << classNumber << endl << day << endl;
+    for (int i = 0; i < 7; i++) retained << subjects[selectedSubjects[i] - 1] << endl;
+    ofstream file("data/education/timetable.txt");
+    if (!file) { cout << "File could not be opened!" << endl; return; }
+    file << retained.str();
     file.close();
 
     // Fixed Lecture Timings
@@ -229,7 +311,7 @@ void viewClassTimetable()//cordinator function to view timetable
     string savedDay, subjects[7];// Array to store subjects for 7 lectures
 
     cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
+    readChoice(classNumber);
 
     if (classNumber < 1 || classNumber > 10)
     {
@@ -237,7 +319,7 @@ void viewClassTimetable()//cordinator function to view timetable
         return;
     }
 
-    ifstream file("timetable.txt");// Open file in read mode
+    ifstream file("data/education/timetable.txt");// Open file in read mode
 
     if (!file)
     {
@@ -299,7 +381,7 @@ void updateTimetable()
 
     // Select Class
     cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
+    readChoice(classNumber);
 
     if (classNumber < 1 || classNumber > 10)
     {
@@ -316,7 +398,7 @@ void updateTimetable()
     cout << "5. Friday" << endl;
 
     cout << "Enter Day Choice: ";
-    cin >> dayChoice;
+    readChoice(dayChoice);
 
     switch (dayChoice)
     {
@@ -367,7 +449,7 @@ void updateTimetable()
         cout << "\nSelect Subject for Lecture "
              << i + 1 << " (1-7): ";
 
-        cin >> subjectChoice;
+        readChoice(subjectChoice);
 
         if (subjectChoice < 1 || subjectChoice > 7)
         {
@@ -380,7 +462,7 @@ void updateTimetable()
     }
 
     // Read Existing Timetable
-    ifstream inFile("timetable.txt");
+    ifstream inFile("data/education/timetable.txt");
 
     if (!inFile)
     {
@@ -388,14 +470,7 @@ void updateTimetable()
         return;
     }
 
-    ofstream tempFile("temp.txt");
-
-    if (!tempFile)
-    {
-        cout << "Temporary file could not be opened!" << endl;
-        inFile.close();
-        return;
-    }
+    stringstream updatedData;
 
     int storedClass;
     string storedDay;
@@ -419,39 +494,42 @@ void updateTimetable()
         {
             found = true;
 
-            tempFile << storedClass << endl;
-            tempFile << storedDay << endl;
+            updatedData << storedClass << endl;
+            updatedData << storedDay << endl;
 
             for (int i = 0; i < 7; i++)
             {
-                tempFile << subjects[selectedSubjects[i] - 1] << endl;
+                updatedData << subjects[selectedSubjects[i] - 1] << endl;
             }
         }
         else
         {
-            tempFile << storedClass << endl;
-            tempFile << storedDay << endl;
+            updatedData << storedClass << endl;
+            updatedData << storedDay << endl;
 
             for (int i = 0; i < 7; i++)
             {
-                tempFile << oldSubjects[i] << endl;
+                updatedData << oldSubjects[i] << endl;
             }
         }
     }
 
     inFile.close();
-    tempFile.close();
 
     if (!found)
     {
         cout << "Timetable not found for this class and day!" << endl;
-        remove("temp.txt");
         return;
     }
 
-    // Replace Old File with Updated File
-    remove("timetable.txt");
-    rename("temp.txt", "timetable.txt");
+    ofstream outputFile("data/education/timetable.txt");
+    if (!outputFile)
+    {
+        cout << "Unable to save the updated timetable." << endl;
+        return;
+    }
+    outputFile << updatedData.str();
+    outputFile.close();
 
     // Fixed Lecture Timings
     string times[7] = {
@@ -488,6 +566,37 @@ void updateTimetable()
 
 
 
+// Update an existing attendance record for the same class/date/student; otherwise append.
+void saveOrUpdateAttendance(int classNumber, const string &date, int studentID, const string &studentName, char status) {
+    ifstream in("data/education/attendance.txt"); stringstream out;
+    int c, id; string d, name, st; bool replaced = false;
+    while (in >> c) {
+        if (!(in >> d >> id)) break;
+        in.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(in, name); getline(in, st);
+        if (c == classNumber && d == date && id == studentID) { st = string(1, status); replaced = true; }
+        out << c << endl << d << endl << id << endl << name << endl << st << endl;
+    }
+    if (!replaced) out << classNumber << endl << date << endl << studentID << endl << studentName << endl << status << endl;
+    in.close(); ofstream file("data/education/attendance.txt"); if (file) file << out.str();
+}
+
+// Update a student's existing subject mark instead of creating duplicate grade rows.
+void saveOrUpdateStudentMark(int classNumber, int studentID, const string &studentName, const string &subject, int marks) {
+    ifstream in("data/education/marks.txt"); stringstream out;
+    int c, id, score; string name, savedSubject; bool replaced = false;
+    while (in >> c) {
+        if (!(in >> id)) break;
+        in.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(in, name); getline(in, savedSubject); if (!(in >> score)) break;
+        in.ignore(numeric_limits<streamsize>::max(), '\n');
+        if (c == classNumber && id == studentID && savedSubject == subject) { score = marks; replaced = true; }
+        out << c << endl << id << endl << name << endl << savedSubject << endl << score << endl;
+    }
+    if (!replaced) out << classNumber << endl << studentID << endl << studentName << endl << subject << endl << marks << endl;
+    in.close(); ofstream file("data/education/marks.txt"); if (file) file << out.str();
+}
+
 void markAttendance(int classNumber)
 {
     int studentID, studentClass;
@@ -501,7 +610,7 @@ void markAttendance(int classNumber)
     cout << "Enter Date (DD-MM-YYYY): ";
     cin >> date;
 
-    ifstream studentFile("students.txt");
+    ifstream studentFile("data/education/education_students.txt");
 
     if (!studentFile)
     {
@@ -509,14 +618,6 @@ void markAttendance(int classNumber)
         return;
     }
 
-    ofstream attendanceFile("attendance.txt", ios::app);
-
-    if (!attendanceFile)
-    {
-        cout << "Attendance file could not be opened!" << endl;
-        studentFile.close();
-        return;
-    }
 
     while (studentFile >> studentID)
     {
@@ -547,16 +648,11 @@ void markAttendance(int classNumber)
             if (attendance == 'a')
                 attendance = 'A';
 
-            attendanceFile << classNumber << endl;
-            attendanceFile << date << endl;
-            attendanceFile << studentID << endl;
-            attendanceFile << studentName << endl;
-            attendanceFile << attendance << endl;
+            saveOrUpdateAttendance(classNumber, date, studentID, studentName, attendance);
         }
     }
 
     studentFile.close();
-    attendanceFile.close();
 
     if (!found)
     {
@@ -579,7 +675,7 @@ void viewAttendance(int classNumber)
     cout << "\n===== VIEW ATTENDANCE =====" << endl;
     cout << "Class: " << classNumber << endl;
 
-    ifstream file("attendance.txt");
+    ifstream file("data/education/attendance.txt");
 
     if (!file)
     {
@@ -638,10 +734,8 @@ void addStudentMarks(int classNumber)//class teacher function to add student mar
         "Social Studies"
     };
 
-    ifstream inFile("students.txt");
-    ofstream outFile("marks.txt", ios::app);
-
-    if (!inFile || !outFile)
+    ifstream inFile("data/education/education_students.txt");
+    if (!inFile)
     {
         cout << "File could not be opened!" << endl;
         return;
@@ -667,19 +761,14 @@ void addStudentMarks(int classNumber)//class teacher function to add student mar
                 cout << "Enter marks in "
                      << subjects[i] << " (0-100): ";
 
-                cin >> marks;
-
-                while (marks < 0 || marks > 100)
+                while (!(cin >> marks) || marks < 0 || marks > 100)
                 {
-                    cout << "Invalid Marks! Enter again: ";
-                    cin >> marks;
+                    cin.clear();
+                    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                    cout << "Invalid marks! Enter a number from 0 to 100: ";
                 }
 
-                outFile << classNumber << endl;
-                outFile << studentID << endl;
-                outFile << studentName << endl;
-                outFile << subjects[i] << endl;
-                outFile << marks << endl;
+                saveOrUpdateStudentMark(classNumber, studentID, studentName, subjects[i], marks);
             }
         }
     }
@@ -694,7 +783,6 @@ void addStudentMarks(int classNumber)//class teacher function to add student mar
     }
 
     inFile.close();
-    outFile.close();
 }
 void viewStudentGrades(int classNumber)
 {
@@ -707,7 +795,7 @@ void viewStudentGrades(int classNumber)
 
     bool found = false;
 
-    ifstream file("marks.txt");
+    ifstream file("data/education/marks.txt");
 
     if (!file)
     {
@@ -766,6 +854,13 @@ void viewStudentGrades(int classNumber)
     file.close();
 }
 
+bool educationHasPipe(string value)
+{
+    for (size_t i = 0; i < value.length(); i++)
+        if (value[i] == '|') return true;
+    return false;
+}
+
 void registerStudent()
 {
     int studentID, classNumber;
@@ -777,15 +872,39 @@ void registerStudent()
 
     // Get Student Information
     cout << "Enter Student ID: ";
-    cin >> studentID;
+    readChoice(studentID);
+    if (studentID <= 0)
+    {
+        cout << "Student ID must be a positive number." << endl;
+        return;
+    }
 
-    cin.ignore();
+    ifstream oldFile("data/education/education_students.txt");
+    int oldID, oldClass;
+    string oldName;
+    while (oldFile >> oldID)
+    {
+        oldFile.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(oldFile, oldName);
+        oldFile >> oldClass;
+        if (oldID == studentID)
+        {
+            cout << "That student ID is already registered." << endl;
+            return;
+        }
+    }
+    oldFile.close();
 
     cout << "Enter Student Name: ";
     getline(cin, studentName);
+    if (studentName.empty() || educationHasPipe(studentName))
+    {
+        cout << "Enter a student name without the | character." << endl;
+        return;
+    }
 
     cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
+    readChoice(classNumber);
 
     // Validate Class Number
     if (classNumber < 1 || classNumber > 10)
@@ -795,7 +914,7 @@ void registerStudent()
     }
 
     // Open Student File
-    ofstream file("students.txt", ios::app);
+    ofstream file("data/education/education_students.txt", ios::app);
 
     if (!file)
     {
@@ -826,7 +945,7 @@ void viewRegisteredStudents()
     cout << "===================================" << endl;
 
     // Open Student File
-    ifstream file("students.txt");
+    ifstream file("data/education/education_students.txt");
 
     if (!file)
     {
@@ -838,6 +957,7 @@ void viewRegisteredStudents()
     cout << "-----------------------------------" << endl;
 
     // Read Student Records
+    bool found = false;
     while (file >> studentID)
     {
         file.ignore();
@@ -849,7 +969,9 @@ void viewRegisteredStudents()
         cout << studentID << "\t"
              << studentName << "\t\t"
              << classNumber << endl;
+        found = true;
     }
+    if (!found) cout << "No students registered." << endl;
 
     file.close();
 }
@@ -868,10 +990,10 @@ void searchStudent()
     cout << "===================================" << endl;
 
     cout << "Enter Student ID: ";
-    cin >> searchID;
+    readChoice(searchID);
 
     // Open Student File
-    ifstream file("students.txt");
+    ifstream file("data/education/education_students.txt");
 
     if (!file)
     {
@@ -919,7 +1041,7 @@ void calculateTotalRevenue()
     string studentName;
 
     // Read Class Fees
-    ifstream feeFile("fees.txt");
+    ifstream feeFile("data/education/fees.txt");
 
     if (!feeFile)
     {
@@ -929,14 +1051,16 @@ void calculateTotalRevenue()
 
     while (feeFile >> classNumber)
     {
-        feeFile >> classFees[classNumber];
-        feeFile >> increasePercentage;
+        double feeAmount;
+        feeFile >> feeAmount >> increasePercentage;
+        if (classNumber >= 1 && classNumber <= 10)
+            classFees[classNumber] = feeAmount;
     }
 
     feeFile.close();
 
     // Read Registered Students
-    ifstream studentFile("students.txt");
+    ifstream studentFile("data/education/education_students.txt");
 
     if (!studentFile)
     {
@@ -951,8 +1075,8 @@ void calculateTotalRevenue()
         getline(studentFile, studentName);
 
         studentFile >> classNumber;
-
-        totalRevenue += classFees[classNumber];
+        if (classNumber >= 1 && classNumber <= 10)
+            totalRevenue += classFees[classNumber];
     }
 
     studentFile.close();
@@ -976,7 +1100,7 @@ void viewMyFeeStatus(int studentID)
     string name, storedName;
 
     // Find Student Class
-    ifstream studentFile("students.txt");
+    ifstream studentFile("data/education/education_students.txt");
 
     while (studentFile >> storedID)
     {
@@ -989,21 +1113,25 @@ void viewMyFeeStatus(int studentID)
             studentFile.close();
 
             // Find Class Fee
-            ifstream feeFile("fees.txt");
+            ifstream feeFile("data/education/fees.txt");
 
             int storedClass;
-            double increase;
+            double storedFee, increase;
 
-            while (feeFile >> storedClass >> fee >> increase)
+            while (feeFile >> storedClass >> storedFee >> increase)
             {
-                if (storedClass == classNumber)
-                    break;
+                if (storedClass == classNumber) fee = storedFee;
             }
 
             feeFile.close();
+            if (fee <= 0)
+            {
+                cout << "No fee has been set for this class." << endl;
+                return;
+            }
 
             // Find Total Paid Fee
-            ifstream paymentFile("payments.txt");
+            ifstream paymentFile("data/education/payments.txt");
 
             while (paymentFile >> storedID >> paidAmount)
             {
@@ -1013,10 +1141,13 @@ void viewMyFeeStatus(int studentID)
 
             paymentFile.close();
 
+            double remaining = fee - totalPaid;
+            if (remaining < 0) remaining = 0;
+
             cout << "\n------ MY FEE STATUS ------\n";
             cout << "Total Fee: " << fee << endl;
             cout << "Paid Fee: " << totalPaid << endl;
-            cout << "Remaining Fee: " << fee - totalPaid << endl;
+            cout << "Remaining Fee: " << remaining << endl;
 
             if (totalPaid >= fee)
                 cout << "Status: PAID\n";
@@ -1033,7 +1164,7 @@ void viewMyFeeStatus(int studentID)
 }
 void viewMyAttendance(int studentID)
 {
-    ifstream file("attendance.txt");
+    ifstream file("data/education/attendance.txt");
 
     int classNumber, storedID;
     string date, name, status;
@@ -1081,7 +1212,7 @@ void viewMyAttendance(int studentID)
 }
 void viewMyGrades(int studentID)
 {
-    ifstream file("marks.txt");
+    ifstream file("data/education/marks.txt");
 
     int classNumber, storedID, marks;
     string name, subject;
@@ -1142,7 +1273,7 @@ void setClassFees()
     cout << "===================================" << endl;
 
     cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
+    readChoice(classNumber);
 
     if (classNumber < 1 || classNumber > 10)
     {
@@ -1151,38 +1282,48 @@ void setClassFees()
     }
 
     cout << "Enter Class Fee: ";
-    cin >> fee;
-
-    if (fee <= 0)
+    while (!(cin >> fee) || fee <= 0)
     {
-        cout << "Invalid Fee Amount!" << endl;
-        return;
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive fee: ";
     }
 
     cout << "Enter Fee Increase Percentage: ";
-    cin >> increasePercentage;
-
-    if (increasePercentage < 0)
+    while (!(cin >> increasePercentage) || increasePercentage < 0)
     {
-        cout << "Invalid Percentage!" << endl;
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a non-negative percentage: ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    ifstream oldFile("data/education/fees.txt");
+    stringstream updatedData;
+
+    int storedClass;
+    double oldFee, oldIncrease;
+    bool replaced = false;
+    while (oldFile >> storedClass >> oldFee >> oldIncrease)
+    {
+        if (storedClass == classNumber)
+        {
+            if (!replaced)
+                updatedData << classNumber << endl << fee << endl << increasePercentage << endl;
+            replaced = true;
+        }
+        else updatedData << storedClass << endl << oldFee << endl << oldIncrease << endl;
+    }
+    oldFile.close();
+    if (!replaced) updatedData << classNumber << endl << fee << endl << increasePercentage << endl;
+    ofstream outputFile("data/education/fees.txt");
+    if (!outputFile)
+    {
+        cout << "Unable to save the fee file." << endl;
         return;
     }
-
-    // Open Fee File
-    ofstream file("fees.txt", ios::app);
-
-    if (!file)
-    {
-        cout << "File could not be opened!" << endl;
-        return;
-    }
-
-    // Save Fee Details
-    file << classNumber << endl;
-    file << fee << endl;
-    file << increasePercentage << endl;
-
-    file.close();
+    outputFile << updatedData.str();
+    outputFile.close();
 
     cout << "\nClass Fees Saved Successfully!" << endl;
     cout << "Class Number: " << classNumber << endl;
@@ -1202,7 +1343,7 @@ void viewClassFees()
     cout << "===================================" << endl;
 
     // Open Fee File
-    ifstream file("fees.txt");
+    ifstream file("data/education/fees.txt");
 
     if (!file)
     {
@@ -1234,51 +1375,154 @@ void viewClassFees()
     file.close();
 }
 
+void recordStudentPayment()
+{
+    int studentID, storedID, classNumber = 0, storedClass;
+    double fee = 0, oldPayment, totalPaid = 0, paymentAmount;
+    string studentName;
+
+    cout << "Student ID: ";
+    readChoice(studentID);
+    ifstream studentFile("data/education/education_students.txt");
+    while (studentFile >> storedID)
+    {
+        studentFile.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(studentFile, studentName);
+        studentFile >> storedClass;
+        if (storedID == studentID) classNumber = storedClass;
+    }
+    studentFile.close();
+    if (classNumber == 0)
+    {
+        cout << "Student ID is not registered." << endl;
+        return;
+    }
+
+    ifstream feeFile("data/education/fees.txt");
+    int feeClass;
+    double storedFee, increase;
+    while (feeFile >> feeClass >> storedFee >> increase)
+        if (feeClass == classNumber) fee = storedFee;
+    feeFile.close();
+    if (fee <= 0)
+    {
+        cout << "No fee has been set for this class." << endl;
+        return;
+    }
+
+    int paymentNumber = 1;
+    ifstream paymentFile("data/education/payments.txt");
+    while (paymentFile >> storedID >> oldPayment)
+        if (storedID == studentID)
+        {
+            totalPaid += oldPayment;
+            paymentNumber++;
+        }
+    paymentFile.close();
+    double remaining = fee - totalPaid;
+    if (remaining <= 0)
+    {
+        cout << "This student's fee is already paid." << endl;
+        return;
+    }
+
+    cout << "Remaining fee: Rs. " << remaining << endl;
+    cout << "Payment amount: ";
+    while (!(cin >> paymentAmount) || paymentAmount <= 0 || paymentAmount > remaining)
+    {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter an amount greater than zero and no more than the remaining fee: ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    if (!recordEducationFeePayment(paymentAmount, studentID, paymentNumber))
+    {
+        cout << "Unable to record the payment in the Bank. Student payment was not recorded." << endl;
+        return;
+    }
+
+    ofstream file("data/education/payments.txt", ios::app);
+    if (!file.is_open())
+    {
+        cout << "Bank payment recorded, but the student payment file could not be opened. Retry the same payment amount." << endl;
+        return;
+    }
+    file << studentID << " " << paymentAmount << endl;
+    file.close();
+    if (!file)
+    {
+        cout << "Bank payment recorded, but the student payment record could not be saved. Retry the same payment amount." << endl;
+        return;
+    }
+    cout << "Payment recorded in the Bank and student records." << endl;
+}
+
 void requestScholarship()
 {
-    int studentID, classNumber;
-    double scholarshipPercentage;
-
-    string studentName, reason;
+    int studentID, classNumber, storedID, storedClass;
+    double scholarshipPercentage, classFee = 0, feeAmount, increase;
+    string studentName, storedName, reason;
 
     cout << "\n===================================" << endl;
     cout << "       SCHOLARSHIP REQUEST" << endl;
     cout << "===================================" << endl;
 
     cout << "Enter Student ID: ";
-    cin >> studentID;
-
-    cin.ignore();
-
-    cout << "Enter Student Name: ";
-    getline(cin, studentName);
-
-    cout << "Enter Class Number (1-10): ";
-    cin >> classNumber;
-
-    if (classNumber < 1 || classNumber > 10)
+    readChoice(studentID);
+    ifstream studentFile("data/education/education_students.txt");
+    bool studentFound = false;
+    while (studentFile >> storedID)
     {
-        cout << "Invalid Class Number!" << endl;
+        studentFile.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(studentFile, storedName);
+        studentFile >> storedClass;
+        if (storedID == studentID)
+        {
+            studentName = storedName;
+            classNumber = storedClass;
+            studentFound = true;
+            break;
+        }
+    }
+    studentFile.close();
+    if (!studentFound)
+    {
+        cout << "Student ID is not registered." << endl;
         return;
     }
 
     cout << "Enter Scholarship Percentage: ";
-    cin >> scholarshipPercentage;
-
-    if (scholarshipPercentage <= 0 ||
-        scholarshipPercentage > 100)
+    while (!(cin >> scholarshipPercentage) || scholarshipPercentage <= 0 || scholarshipPercentage > 100)
     {
-        cout << "Invalid Scholarship Percentage!" << endl;
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a percentage from 1 to 100: ";
+    }
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    ifstream feeFile("data/education/fees.txt");
+    while (feeFile >> storedClass >> feeAmount >> increase)
+    {
+        if (storedClass == classNumber) classFee = feeAmount;
+    }
+    feeFile.close();
+    if (classFee <= 0)
+    {
+        cout << "Set the class fee before requesting a scholarship." << endl;
         return;
     }
 
-    cin.ignore();
-
     cout << "Enter Reason for Scholarship: ";
     getline(cin, reason);
+    if (reason.empty() || educationHasPipe(reason) || educationHasPipe(studentName))
+    {
+        cout << "The student name and reason must not contain the | character, and the reason cannot be empty." << endl;
+        return;
+    }
 
-    // Open Scholarship File
-    ofstream file("scholarship.txt", ios::app);
+    double requestedAmount = classFee * scholarshipPercentage / 100;
+    ofstream file("data/welfare/welfarefund_requests.txt", ios::app);
 
     if (!file)
     {
@@ -1286,31 +1530,23 @@ void requestScholarship()
         return;
     }
 
-    // Save Scholarship Request
-    file << studentID << endl;
-    file << studentName << endl;
-    file << classNumber << endl;
-    file << scholarshipPercentage << endl;
-    file << reason << endl;
-    file << "PENDING" << endl;
+    file << "Education scholarship ID " << studentID << ": " << studentName
+         << " - " << reason << " (" << scholarshipPercentage << "%)|"
+         << requestedAmount << "|Pending||" << generateWelfareRequestId() << endl;
 
     file.close();
 
     cout << "\nScholarship Request Sent to HQ!" << endl;
     cout << "Student Name: " << studentName << endl;
-    cout << "Scholarship: "
-         << scholarshipPercentage << "%" << endl;
+    cout << "Requested amount: Rs. " << requestedAmount << endl;
     cout << "Status: PENDING" << endl;
 }
 
 void viewScholarshipRequests()
 {
-    int studentID, classNumber;
-    double scholarshipPercentage;
-
-    string studentName, reason, status;
-
-    ifstream file("scholarship.txt");
+    string line;
+    bool found = false;
+    ifstream file("data/welfare/welfarefund_requests.txt");
 
     if (!file)
     {
@@ -1322,32 +1558,27 @@ void viewScholarshipRequests()
     cout << "       SCHOLARSHIP REQUESTS" << endl;
     cout << "===================================" << endl;
 
-    while (file >> studentID)
+    while (getline(file, line))
     {
-        file.ignore();
-
-        getline(file, studentName);
-
-        file >> classNumber;
-        file >> scholarshipPercentage;
-
-        file.ignore();
-
-        getline(file, reason);
-        getline(file, status);
-
-        cout << "\nStudent ID: " << studentID << endl;
-        cout << "Student Name: " << studentName << endl;
-        cout << "Class: " << classNumber << endl;
-        cout << "Scholarship: "
-             << scholarshipPercentage << "%" << endl;
-        cout << "Reason: " << reason << endl;
-        cout << "HQ Decision: " << status << endl;
-
-        cout << "-----------------------------------" << endl;
+        stringstream ss(line);
+        string request, amount, status, approved;
+        getline(ss, request, '|');
+        getline(ss, amount, '|');
+        getline(ss, status, '|');
+        getline(ss, approved, '|');
+        stringstream requestStream(request);
+        string source, type;
+        requestStream >> source >> type;
+        if (source == "Education" && type == "scholarship")
+        {
+            cout << request << " | Requested: Rs. " << amount << " | HQ Decision: " << status;
+            if (status == "Approved") cout << " | Approved amount: Rs. " << approved;
+            cout << endl;
+            found = true;
+        }
     }
-
     file.close();
+    if (!found) cout << "No scholarship requests found." << endl;
 }
 
 
@@ -1373,33 +1604,27 @@ void principalmenu()
        
 
         cout << "\nEnter your choice: ";
-        cin >> option;
-        cin.ignore();
+        readChoice(option);
 
         switch (option)
         {
             case 1:
-                // TODO: Connect class-teacher assignment function.
                 assignClassTeacher();
                 break;
 
             case 2:
-                // TODO: Connect teacher assignment display function.
-                 viewTeacherAssignments();
+                viewTeacherAssignments();
                 break;
 
             case 3:
-                // TODO: Display the 10 fixed classes.
                 viewAllClasses();
                 break;
 
             case 4:
-                // TODO: Connect timetable viewing function.
                 viewClassTimetable();
                 break;
 
             case 5:
-                // TODO: Connect scholarship requests function.
                 viewScholarshipRequests();
                 break;
 
@@ -1408,7 +1633,7 @@ void principalmenu()
                
                 int classNumber;
                 cout<<"Enter classNumber: ";
-                cin>>classNumber;
+                readChoice(classNumber);
                 viewAttendance(classNumber);
                 break;
                } 
@@ -1419,7 +1644,7 @@ void principalmenu()
                 
                 int classNumber;
                 cout<<"Enter classNumber: ";
-                cin>>classNumber;
+                readChoice(classNumber);
                 viewStudentGrades(classNumber);
                 break;
                 }
@@ -1452,8 +1677,7 @@ void coordinatormenu()//cordinator menu function
         cout << "4. Logout" << endl;
 
         cout << "\nEnter your choice: ";
-        cin >> option;
-        cin.ignore();
+        readChoice(option);
 
         switch (option)
         {
@@ -1500,9 +1724,7 @@ void classTeacherMenu(int classNumber)
         cout << " 5. View Student Grades" << endl;
         cout << " 6. Logout" << endl;
         cout << " Enter Your Choice: ";
-        cin >> choice;
-        cout<<"Enter classNumber: ";
-        cin>>classNumber;
+        readChoice(choice);
 
         switch (choice)
         {
@@ -1537,6 +1759,60 @@ void classTeacherMenu(int classNumber)
     } while (choice != 6);
 }
 
+void createStudentLogin()
+{
+    int studentID, storedID, classNumber;
+    string studentName;
+    cout << "Student ID: ";
+    readChoice(studentID);
+
+    ifstream studentFile("data/education/education_students.txt");
+    bool found = false;
+    while (studentFile >> storedID)
+    {
+        studentFile.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(studentFile, studentName);
+        studentFile >> classNumber;
+        if (storedID == studentID) found = true;
+    }
+    studentFile.close();
+    if (!found)
+    {
+        cout << "Student ID is not registered." << endl;
+        return;
+    }
+
+    stringstream usernameStream;
+    usernameStream << studentID;
+    string username = usernameStream.str();
+    ifstream accountFile("data/login/user.txt");
+    string line, savedUsername, savedPassword, savedDepartment;
+    while (getline(accountFile, line))
+    {
+        stringstream ss(line);
+        getline(ss, savedUsername, '|');
+        getline(ss, savedPassword, '|');
+        getline(ss, savedDepartment, '|');
+        if (savedUsername == username && savedDepartment == "Nexus Educational System")
+        {
+            cout << "A login already exists for this student." << endl;
+            return;
+        }
+    }
+    accountFile.close();
+
+    string password;
+    cout << "Create password: ";
+    cin >> password;
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    ofstream file("data/login/user.txt", ios::app);
+    if (file.is_open())
+    {
+        file << username << "|" << password << "|Nexus Educational System" << endl;
+        cout << "Student login created. Use the student ID as the username." << endl;
+    }
+    else cout << "Unable to save student login." << endl;
+}
 
 void registrationOfficeMenu()
 {
@@ -1551,12 +1827,13 @@ void registrationOfficeMenu()
         cout << "\n 1. Register New Student" << endl;
         cout << " 2. View Registered Students" << endl;
         cout << " 3. Search Student Record" << endl;
-        cout << " 4. Logout" << endl;
+        cout << " 4. Create Student Login" << endl;
+        cout << " 5. Logout" << endl;
 
         cout << "-----------------------------------" << endl;
 
         cout << " Enter Your Choice: ";
-        cin >> choice;
+        readChoice(choice);
 
         switch (choice)
         {
@@ -1573,6 +1850,12 @@ void registrationOfficeMenu()
                 break;
 
             case 4:
+            {
+                createStudentLogin();
+                break;
+            }
+
+            case 5:
                 cout << "\nLogging Out..." << endl;
                 break;
 
@@ -1580,7 +1863,7 @@ void registrationOfficeMenu()
                 cout << "\nInvalid Choice! Try Again." << endl;
         }
 
-    } while (choice != 4);
+    } while (choice != 5);
 }
 
 void accountsOfficeMenu()
@@ -1597,13 +1880,14 @@ void accountsOfficeMenu()
         cout << " 2. View Class Fees" << endl; 
         cout << " 3. Request Scholarship from HQ" << endl;
         cout << " 4. View Scholarship Requests" << endl;
-        cout << " 5. View Total Revenue" << endl;
-        cout << " 6. Logout" << endl;
+        cout << " 5. Record Student Fee Payment" << endl;
+        cout << " 6. View Total Revenue" << endl;
+        cout << " 7. Logout" << endl;
 
         cout << "-----------------------------------" << endl;
 
         cout << " Enter Your Choice: ";
-        cin >> choice;
+        readChoice(choice);
 
         switch (choice)
         {
@@ -1621,9 +1905,12 @@ void accountsOfficeMenu()
                 viewScholarshipRequests();
                 break;
             case 5:
-                calculateTotalRevenue();
+                recordStudentPayment();
                 break;
             case 6:
+                calculateTotalRevenue();
+                break;
+            case 7:
                 cout << "\nLogging Out..." << endl;
                 break;
 
@@ -1631,19 +1918,50 @@ void accountsOfficeMenu()
                 cout << "\nInvalid Choice! Try Again." << endl;
         }
 
-    } while (choice != 6);
+    } while (choice != 7);
 }
 
 void studentPortal()
 {
     int studentID, choice;
+    stringstream usernameStream(currentUserUsername);
+    if (!(usernameStream >> studentID))
+    {
+        cout << "Student login must use the registered student ID as username." << endl;
+        userlogout();
+        return;
+    }
+    stringstream numericUsername;
+    numericUsername << studentID;
+    if (numericUsername.str() != currentUserUsername)
+    {
+        cout << "Student login must use the registered student ID as username." << endl;
+        userlogout();
+        return;
+    }
+
+    int storedID, classNumber;
+    string studentName;
+    bool registered = false;
+    ifstream studentFile("data/education/education_students.txt");
+    while (studentFile >> storedID)
+    {
+        studentFile.ignore(numeric_limits<streamsize>::max(), '\n');
+        getline(studentFile, studentName);
+        studentFile >> classNumber;
+        if (storedID == studentID) registered = true;
+    }
+    studentFile.close();
+    if (!registered)
+    {
+        cout << "Student ID is not registered." << endl;
+        userlogout();
+        return;
+    }
 
     cout << "\n===================================" << endl;
     cout << "           STUDENT PORTAL" << endl;
     cout << "===================================" << endl;
-
-    cout << "Enter Your Student ID: ";
-    cin >> studentID;
 
     do
     {
@@ -1658,7 +1976,7 @@ void studentPortal()
 
         cout << "-----------------------------------" << endl;
         cout << " Enter Your Choice: ";
-        cin >> choice;
+        readChoice(choice);
 
         switch (choice)
         {
@@ -1676,6 +1994,7 @@ void studentPortal()
 
             case 4:
                 cout << "\nLogging Out..." << endl;
+                userlogout();
                 break;
 
             default:
@@ -1684,84 +2003,70 @@ void studentPortal()
 
     } while (choice != 4);
 }
-void education()//main function of education
-{
+void education() {
     int choice;
-
-    do
-    {
+    while (true) {
         cout << "\n===================================" << endl;
-        cout << "      NEXUS EDUCATIONAL SYSTEM" << endl;// Display Nexus Educational System header
+        cout << "      NEXUS EDUCATIONAL SYSTEM" << endl;
         cout << "===================================" << endl;
-
-        cout << "\nWho is logging in?" << endl;
-        cout << "1. Educational Admin" << endl;
+        cout << "1. Chief Educational Officer" << endl;
         cout << "2. Principal" << endl;
         cout << "3. Coordinator" << endl;
         cout << "4. Class Teacher" << endl;
         cout << "5. Registration Office" << endl;
         cout << "6. Accounts Office" << endl;
-        cout << "7. Student" << endl;
-        cout << "8. Exit" << endl;
+        cout << "7. Student Login" << endl;
+        cout << "8. Back to Main Menu" << endl;
+        readChoice(choice);
 
-        cout << "\nEnter your choice: ";
-        cin >> choice;
-        cin.ignore();
-        string department = "Nexus_Educational_System";
+        string department = "Nexus Educational System";
+        clearScreen();
         string role;
-
-        switch (choice)
-        {
+        switch (choice) {
             case 1:
-                role = "Educational_Admin";
-               // if (stafflogin(department, role))
-                    
+                role = "Chief Educational Officer (CEdO)";
+                if (stafflogin(department, role)) educationAdminMenu();
                 break;
-
             case 2:
                 role = "Principal";
-               // if (stafflogin(department, role))
-                    principalmenu();
+                if (stafflogin(department, role)) principalmenu();
                 break;
-
             case 3:
                 role = "Coordinator";
-            //    if (stafflogin(department, role))
-                  coordinatormenu();  
+                if (stafflogin(department, role)) coordinatormenu();
                 break;
-
-            case 4:
-            {
+            case 4: {
                 role = "Teacher";
-                //if (stafflogin(department, role))
-               int classNumber;
-             classTeacherMenu(classNumber);
+                if (!stafflogin(department, role)) break;
+                ifstream file("data/education/teachers.txt");
+                int classNumber, assignedClass = 0;
+                string teacherUsername;
+                while (file >> classNumber) {
+                    file.ignore(numeric_limits<streamsize>::max(), '\n');
+                    getline(file, teacherUsername);
+                    if (teacherUsername == currentStaffUsername) assignedClass = classNumber;
+                }
+                if (assignedClass == 0) cout << "No class has been assigned to this teacher." << endl;
+                else classTeacherMenu(assignedClass);
                 break;
             }
             case 5:
-                role = "Registration_Office";
-              //  if (stafflogin(department, role))
-                   registrationOfficeMenu();
+                role = "Registration Office";
+                if (stafflogin(department, role)) registrationOfficeMenu();
                 break;
-
             case 6:
-                role = "Accounts_Office";
-            //    if (stafflogin(department, role))
-                    accountsOfficeMenu();
+                role = "Accounts Office";
+                if (stafflogin(department, role)) accountsOfficeMenu();
                 break;
-
             case 7:
-               // if (userlogin(department))
-                    studentPortal();
+                if (userlogin(department)) studentPortal();
                 break;
-
             case 8:
-                cout << "Exiting Nexus Educational System..." << endl;
-                break;
-
+                return;
             default:
-                cout << "Invalid choice. Try again." << endl;
+                cout << "Invalid choice." << endl;
+                pauseScreen();
+                clearScreen();
         }
-
-    } while (choice != 8);
+    }
 }

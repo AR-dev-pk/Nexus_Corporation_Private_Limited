@@ -7,232 +7,179 @@
 #include "../headers/login.h"
 #include "../headers/welfarefund.h"
 #include "../headers/helperfunctions.h"
+#include "../headers/hospital.h"
+#include "../headers/education.h"
+#include "../headers/airline.h"
+#include "../headers/bank.h"
+#include <fstream>
+#include <sstream>
 
 void hq(){
-    cout<<"============================="<<endl;
-    cout<<"  Nexus Central Headquarter"<<endl;
-    cout<<"============================="<<endl;
-    cout<<endl;
-    cout << "Welcome to Nexus Central Headquarter!" << endl;
-    cout << "This is the main hub for managing all Nexus modules." << endl;
-    cout << "You can perform administrative tasks and oversee operations." << endl;
-
-    cout << "Please select an option:" << endl;
-    cout << "1. Login as CEO" << endl;
-    cout << "2. Login as Admin" << endl;
-    cout << "3. Login as Staff" << endl;
-    cout<<"4. Welfare fund Management"<<endl;
-    cout << "5. Exit" << endl;
-    
     int choice;
-    cin >> choice;
-    cin.ignore(); // Ignore the newline character left in the buffer
-    clearScreen();
+    while (true) {
+        cout<<"============================="<<endl;
+        cout<<"  Nexus Central Headquarter"<<endl;
+        cout<<"============================="<<endl;
+        cout << "1. Login as CEO" << endl;
+        cout << "2. Login as Admin" << endl;
+        cout << "3. Login as Staff" << endl;
+        cout << "4. Back to Main Menu" << endl;
+        readChoice(choice);
 
-     string department = "HQ", role;
-
-    switch(choice){
-        case 1: {
-            role = "Chief Executive Officer (CEO)";
-            if(stafflogin(department, role))
-                ceo();
-            break;
-        }
-        case 2: {
-            role = "Admin";
-            if(stafflogin(department, role))
-                admin();
-            break;
-        }
-        case 3: {
-            role = "Staff";
-            if(stafflogin(department, role))
-                staff();
-            break;
-        }
-        case 4: {
-            welfareFundManagement();
-            break;
-        }
-        case 5: {
-            cout << "Exiting the program. Goodbye!" << endl;
-            exit(0);
-        }
-        default: {
-            cout << "Invalid choice. Please try again." << endl;
-            hq();
-            break;
+        string department = "HQ", role;
+        switch(choice){
+            case 1:
+                role = "Chief Executive Officer (CEO)";
+                if (stafflogin(department, role)) {
+                    clearScreen();
+                    ceo();
+                }
+                break;
+            case 2:
+                role = "Admin";
+                if (stafflogin(department, role)) {
+                    clearScreen();
+                    admin();
+                }
+                break;
+            case 3:
+                role = "Staff";
+                if (stafflogin(department, role)) {
+                    clearScreen();
+                    staff();
+                }
+                break;
+            case 4:
+                return;
+            default:
+                cout << "Invalid choice. Please try again." << endl;
         }
     }
+}
 
+void accountOfficeLogin() {
+    if (stafflogin("HQ", "Account Officer")) {
+        clearScreen();
+        accountOffice();
+    }
 }
 
 void ceo() {
-    cout << "=============================" << endl;
-    cout << "          CEO Menu" << endl;
-    cout << "=============================" << endl;
-    cout << endl;
-    cout << "Welcome CEO!" << endl;
-    cout << "Here you can manage and oversee the entire Nexus Corporation." << endl;
-
-    cout<<endl<<endl;
-    cout<<"Select an option:"<<endl;
-    cout<<"1. View and manage company operations"<<endl;
-    cout<<"2. Approve or reject fund requests"<<endl;
-    cout<<"3. Back to Main Menu"<<endl;
     int option;
-    cin >> option;
-    cin.ignore(); // Ignore the newline character left in the buffer
+    while (true) {
+        cout << "=============================" << endl;
+        cout << "          CEO Menu" << endl;
+        cout << "=============================" << endl;
+        cout << "1. View and manage company operations" << endl;
+        cout << "2. Assign staff task" << endl;
+        cout << "3. Back to Main Menu" << endl;
+        readChoice(option);
 
-    clearScreen();
-
-    switch(option){
-        case 1: {
-            viewCompanyOperations();
-            break;
-        }
-        case 2: {
-            approveRejectFundRequests();
-            break;
-        }
-        case 3: {
-            hq();
-            break;
-        }
-        default: {
-            cout << "Invalid choice. Please try again." << endl;
-            ceo();
-            break;
+        switch(option){
+            case 1:
+                clearScreen();
+                viewCompanyOperations();
+                break;
+            case 2: assignTask(); break;
+            case 3: return;
+            default: cout << "Invalid choice. Please try again." << endl;
         }
     }
-
 }
 
 void admin() {
-    cout << "=============================" << endl;
-    cout << "         Admin Menu" << endl;
-    cout << "=============================" << endl;
-    cout << endl;
-    cout << "Welcome Admin!" << endl;
-    cout << "Here you can manage and oversee the administrative tasks of the Nexus Corporation." << endl;
-
-    cout<<endl<<endl;
-    cout<<"Select an option:"<<endl;
-    cout<<"1. Manage staff accounts"<<endl;
-    cout<<"2. View company reports"<<endl;
-    cout<<"3. Back to Main Menu"<<endl;
     int option;
-    cin >> option;
-    cin.ignore(); // Ignore the newline character left in the buffer
+    while (true) {
+        cout << "=============================" << endl;
+        cout << "         Admin Menu" << endl;
+        cout << "=============================" << endl;
+        cout << "1. Manage staff accounts" << endl;
+        cout << "2. View company reports" << endl;
+        cout << "3. Back to Main Menu" << endl;
+        readChoice(option);
 
-    clearScreen();
-
-    switch(option){
-        case 1: {
-            manageStaffAccounts();
-            break;
-        }
-        case 2: {
-            viewCompanyReports();
-            break;
-        }
-        case 3: {
-            hq();
-            break;
-        }
-        default: {
-            cout << "Invalid choice. Please try again." << endl;
-            admin();
-            break;
+        switch(option){
+            case 1: manageStaffAccounts(); break;
+            case 2: viewCompanyReports(); break;
+            case 3: return;
+            default: cout << "Invalid choice. Please try again." << endl;
         }
     }
-
 }
 
 void staff() {
-    cout << "=============================" << endl;
-    cout << "         Staff Menu" << endl;
-    cout << "=============================" << endl;
-    cout << endl;
-    cout << "Welcome Staff!" << endl;
-    cout << "Here you can manage and oversee your assigned tasks and responsibilities." << endl;
-
-    cout<<endl<<endl;
-    cout<<"Select an option:"<<endl;
-    cout<<"1. View assigned tasks"<<endl;
-    cout<<"2. Update task status"<<endl;
-    cout<<"3. Back to Main Menu"<<endl;
     int option;
-    cin >> option;
-    cin.ignore(); // Ignore the newline character left in the buffer
+    while (true) {
+        cout << "=============================" << endl;
+        cout << "         Staff Menu" << endl;
+        cout << "=============================" << endl;
+        cout << "1. View assigned tasks" << endl;
+        cout << "2. Update task status" << endl;
+        cout << "3. Back to Main Menu" << endl;
+        readChoice(option);
 
-    clearScreen();
-
-    switch(option){
-        case 1: {
-            viewAssignedTasks();
-            break;
-        }
-        case 2: {
-            updateTaskStatus();
-            break;
-        }
-        case 3: {
-            hq();
-            break;
-        }
-        default: {
-            cout << "Invalid choice. Please try again." << endl;
-            staff();
-            break;
+        switch(option){
+            case 1: viewAssignedTasks(); break;
+            case 2: updateTaskStatus(); break;
+            case 3: return;
+            default: cout << "Invalid choice. Please try again." << endl;
         }
     }
-
 }
 
 void viewCompanyOperations() {
-    cout << "=============================" << endl;
-    cout << "   Company Operations" << endl;
-    cout << "=============================" << endl;
-    cout << endl;
-    cout << "Here you can view the current operations of the Nexus Corporation." << endl;
-
-    cout << "1. Appoint Managers" << endl;
-    cout << "2. View Welfare Fund Operations" << endl;
-    cout<< "3. Appoint Company Executives" << endl;
-    cout <<"4. Back to CEO Menu"<<endl;
     int choice;
-    cin >> choice;
-    cin.ignore(); // Ignore the newline character left in the buffer
+    while (true) {
+        cout << "=============================" << endl;
+        cout << "   Company Operations" << endl;
+        cout << "=============================" << endl;
+        cout << "1. Appoint Managers" << endl;
+        cout << "2. View Welfare Fund Operations" << endl;
+        cout << "3. Appoint Company Executives" << endl;
+        cout << "4. Open a Company Module" << endl;
+        cout << "5. Back to CEO Menu" << endl;
+        readChoice(choice);
 
-    pauseScreen();
-    clearScreen();
-
-    switch(choice){
-        case 1: {
+        switch(choice){
+        case 1:
             appointManagers();
             break;
-        }
-        case 2: {
+        case 2:
             viewWelfareFundStatus("CEO");
             break;
-        }
-        case 3: {
+        case 3:
             appointExecutives();
             break;
-        }
         case 4: {
-            ceo();
+            int moduleChoice;
+            cout << "1. Hospital" << endl;
+            cout << "2. Education" << endl;
+            cout << "3. Welfare Fund" << endl;
+            cout << "4. Airline" << endl;
+            cout << "5. Bank" << endl;
+            cout << "6. Back to Company Operations" << endl;
+            cout << "Choose a module: ";
+            readChoice(moduleChoice);
+
+            if (moduleChoice >= 1 && moduleChoice <= 5) clearScreen();
+            switch (moduleChoice) {
+                case 1: hospital(); break;
+                case 2: education(); break;
+                case 3: welfareFundManagement(); break;
+                case 4: airline(); break;
+                case 5: bankMenu(); break;
+                case 6: break;
+                default:
+                    cout << "Invalid choice." << endl;
+            }
             break;
         }
-        default: {
+        case 5:
+            return;
+        default:
             cout << "Invalid choice. Please try again." << endl;
-            viewCompanyOperations();
-            break;
         }
     }
-
-    ceo();
 }
 
 void appointManagers() {
@@ -244,13 +191,14 @@ void appointManagers() {
 
     cout <<"1. Appoint Admin"<<endl;
     cout <<"2. Appoint Head Manager For Welfare Fund"<<endl;
-    cout <<"3. Back to Company Operations"<<endl;
+    cout <<"3. Appoint Account Officer"<<endl;
+    cout <<"4. Appoint Hospital Branch Manager"<<endl;
+    cout <<"5. Appoint School Branch Manager"<<endl;
+    cout <<"6. Back to Company Operations"<<endl;
     int choice;
-    cin >> choice;
+    readChoice(choice);
 
-    pauseScreen();
     clearScreen();
-    
     string department, role;
     switch(choice){
         case 1: {
@@ -266,14 +214,24 @@ void appointManagers() {
             break;
         }
         case 3: {
-            viewCompanyOperations();
+            department = "HQ";
+            role = "Account Officer";
+            staffnewlogin(department, role);
             break;
         }
-        default: {
+        case 4: {
+            department = "Welfare Fund"; role = "Hospital Branch Manager";
+            staffnewlogin(department, role); break;
+        }
+        case 5: {
+            department = "Welfare Fund"; role = "School Branch Manager";
+            staffnewlogin(department, role); break;
+        }
+        case 6:
+            return;
+        default:
             cout << "Invalid choice. Please try again." << endl;
-            appointManagers();
-            break;
-        }
+            return;
     }
 }
 
@@ -290,11 +248,9 @@ void appointExecutives() {
     cout <<"4. Appoint Chief Aviation Officer (CAO)"<<endl;
     cout <<"5. Back to Company Operations"<<endl;
     int choice;
-    cin >> choice;
+    readChoice(choice);
 
-    pauseScreen();
     clearScreen();
-    
     string department, role;
     switch(choice){
         case 1: {
@@ -321,48 +277,67 @@ void appointExecutives() {
             staffnewlogin(department, role);
             break;
         }
-        case 5: {
-            viewCompanyOperations();
-            break;
-        }
-        default: {
+        case 5:
+            return;
+        default:
             cout << "Invalid choice. Please try again." << endl;
-            appointExecutives();
-            break;
-        }
+            return;
     }
 }
 
 
-void approveRejectfundRequests() {
-    cout << "=============================" << endl;
-    cout << "   Fund Requests" << endl;
-    cout << "=============================" << endl;
-    cout << endl;
-    cout << "Here you can approve or reject fund requests submitted by branches." << endl;
+void manageStaffAccounts() {
+    int choice;
+    while (true) {
+        cout << "=============================" << endl;
+        cout << "   Manage Staff Accounts" << endl;
+        cout << "=============================" << endl;
+        cout << "1. Add HQ staff account" << endl;
+        cout << "2. View HQ accounts" << endl;
+        cout << "3. Delete HQ staff account" << endl;
+        cout << "4. Back" << endl;
+        readChoice(choice);
 
-    // Add code to display and manage fund requests here
-
-    pauseScreen();
-    clearScreen();
-
-    ceo();
+        switch (choice) {
+            case 1: staffnewlogin("HQ", "Staff"); break;
+            case 2: displaystaffaccounts("HQ"); break;
+            case 3: staffdeleteaccount("HQ", "Staff"); break;
+            case 4: return;
+            default: cout << "Invalid choice." << endl;
+        }
+        pauseScreen();
+    }
 }
 
+void accountOffice() {
+    int choice;
+    while (true) {
+        cout << "=============================" << endl;
+        cout << "        Account Office" << endl;
+        cout << "=============================" << endl;
+        cout << "1. Add HQ employee account" << endl;
+        cout << "2. View HQ employee and CEO accounts" << endl;
+        cout << "3. Approve welfare fund requests" << endl;
+        cout << "4. Back to Main Menu" << endl;
+        readChoice(choice);
 
-void manageStaffAccounts() {
-    cout << "=============================" << endl;
-    cout << "   Manage Staff Accounts" << endl;
-    cout << "=============================" << endl;
-    cout << endl;
-    cout << "Here you can manage staff accounts, including adding, removing, or updating staff information." << endl;
-
-    // Add code to manage staff accounts here
-
-    pauseScreen();
-    clearScreen();
-
-    admin();
+        switch (choice) {
+            case 1:
+                staffnewlogin("HQ", "Staff");
+                break;
+            case 2:
+                displaystaffaccounts("HQ");
+                pauseScreen();
+                break;
+            case 3:
+                approveRejectFundRequests("Account Officer");
+                break;
+            case 4:
+                return;
+            default:
+                cout << "Invalid choice. Please try again." << endl;
+        }
+    }
 }
 
 void viewCompanyReports() {
@@ -372,12 +347,34 @@ void viewCompanyReports() {
     cout << endl;
     cout << "Here you can view various reports related to the Nexus Corporation's performance and operations." << endl;
 
-    // Add code to display company reports here
+    cout << "Company staff accounts:" << endl;
+    ifstream staffFile("data/login/staff.txt");
+    string line;
+    bool staffFound = false;
+    while (getline(staffFile, line)) {
+        stringstream ss(line);
+        string username, password, role, department;
+        getline(ss, username, '|'); getline(ss, password, '|');
+        getline(ss, role, '|'); getline(ss, department, '|');
+        if (username != "Username") {
+            cout << username << " | " << role << " | " << department << endl;
+            staffFound = true;
+        }
+    }
+    if (!staffFound) cout << "No staff accounts." << endl;
+    cout << "Welfare Bank Balance: Rs. " << getWelfareFundBalance() << endl;
+    cout << "Welfare requests:" << endl;
+    ifstream requestFile("data/welfare/welfarefund_requests.txt");
+    bool requestFound = false;
+    while (getline(requestFile, line)) { cout << line << endl; requestFound = true; }
+    if (!requestFound) cout << "No welfare requests." << endl;
+    cout << "Tasks:" << endl;
+    ifstream taskFile("data/hq/tasks.txt");
+    bool taskFound = false;
+    while (getline(taskFile, line)) { cout << line << endl; taskFound = true; }
+    if (!taskFound) cout << "No assigned tasks." << endl;
 
     pauseScreen();
-    clearScreen();
-
-    admin();
 }
 
 
@@ -388,12 +385,18 @@ void viewAssignedTasks() {
     cout << endl;
     cout << "Here you can view the tasks assigned to you." << endl;
 
-    // Add code to display assigned tasks here
+    string username = currentStaffUsername, line;
+    ifstream taskFile("data/hq/tasks.txt");
+    bool found = false;
+    while (getline(taskFile, line)) {
+        stringstream ss(line);
+        string assignedUser;
+        getline(ss, assignedUser, '|');
+        if (assignedUser == username) { cout << line << endl; found = true; }
+    }
+    if (!found) cout << "No tasks found." << endl;
 
     pauseScreen();
-    clearScreen();
-
-    staff();
 }
 
 void updateTaskStatus() {
@@ -403,12 +406,49 @@ void updateTaskStatus() {
     cout << endl;
     cout << "Here you can update the status of your assigned tasks." << endl;
 
-    // Add code to update task status here
+    string username = currentStaffUsername, taskName, line;
+    cout << "Enter task name: "; getline(cin, taskName);
+    ifstream taskFile("data/hq/tasks.txt");
+    if (!taskFile) { cout << "Unable to open task file." << endl; return; }
+    stringstream updatedData;
+    bool found = false;
+    while (getline(taskFile, line)) {
+        stringstream ss(line);
+        string taskUser, oldTask, status;
+        getline(ss, taskUser, '|'); getline(ss, oldTask, '|'); getline(ss, status);
+        if (taskUser == username && oldTask == taskName) { status = "Complete"; found = true; }
+        updatedData << taskUser << "|" << oldTask << "|" << status << endl;
+    }
+    taskFile.close();
+    ofstream updatedFile("data/hq/tasks.txt");
+    if (!updatedFile) {
+        cout << "Unable to save task update." << endl;
+        return;
+    }
+    updatedFile << updatedData.str();
+    updatedFile.close();
+    if (!found) cout << "Task not found." << endl;
 
     pauseScreen();
-    clearScreen();
-
-    staff();
 }
 
-
+void assignTask() {
+    string username, taskName;
+    cout << "Staff username: "; getline(cin, username);
+    cout << "Task: "; getline(cin, taskName);
+    ifstream staffFile("data/login/staff.txt");
+    string line; bool found = false;
+    while (getline(staffFile, line)) {
+        stringstream ss(line); string staffName;
+        getline(ss, staffName, '|');
+        if (staffName == username) found = true;
+    }
+    staffFile.close();
+    if (!found) { cout << "Staff username not found." << endl; return; }
+    ofstream file("data/hq/tasks.txt", ios::app);
+    if (file.is_open()) {
+        file << username << "|" << taskName << "|Pending" << endl;
+        cout << "Task assigned." << endl;
+    } else cout << "Unable to open tasks file." << endl;
+    pauseScreen();
+}

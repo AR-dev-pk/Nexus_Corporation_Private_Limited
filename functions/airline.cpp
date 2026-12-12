@@ -5,6 +5,11 @@
 
 #include "../headers/airline.h"
 #include "../headers/login.h"
+#include "../headers/helperfunctions.h"
+#include "../headers/bank.h"
+#include <fstream>
+#include <sstream>
+#include <limits>
 
 //Maximum Limits 
 const int Max_Flights = 50;
@@ -47,11 +52,124 @@ int seatmap[Max_Flights][Max_Seats]= {0};
 //Helper Function
 int findFlightIndex(int ID);
 int findPassengerIndex(int ID);
+bool saveAirlineData();
+void loadAirlineData();
+
+int readInt(string value)
+{
+    int number = 0;
+    stringstream ss(value);
+    ss >> number;
+    return number;
+}
+
+float readFloat(string value)
+{
+    float number = 0;
+    stringstream ss(value);
+    ss >> number;
+    return number;
+}
+
+bool hasPipe(string value)
+{
+    for (size_t i = 0; i < value.length(); i++)
+        if (value[i] == '|') return true;
+    return false;
+}
+
+bool saveAirlineData()
+{
+    ofstream flightFile("data/airline/flights.txt");
+    ofstream passengerFile("data/airline/passengers.txt");
+    ofstream ticketFile("data/airline/tickets.txt");
+    if (!flightFile.is_open() || !passengerFile.is_open() || !ticketFile.is_open())
+    {
+        cout << "Unable to save airline data." << endl;
+        return false;
+    }
+    for (int i = 0; i < flightCount; i++)
+        flightFile << flightID[i] << "|" << flightSource[i] << "|" << flightDestination[i]
+                   << "|" << totalSeats[i] << "|" << ticketFare[i] << endl;
+    for (int i = 0; i < passengerCount; i++)
+        passengerFile << passengerID[i] << "|" << passengerName[i] << "|" << passengerPhone[i] << endl;
+    for (int i = 0; i < ticketCount; i++)
+        ticketFile << ticketID[i] << "|" << bookedPassengerID[i] << "|" << bookedFlightID[i]
+                   << "|" << bookedSeats[i] << "|" << ticketAmount[i] << "|" << ticketStatus[i] << endl;
+    flightFile.close();
+    passengerFile.close();
+    ticketFile.close();
+    return true;
+}
+
+void loadAirlineData()
+{
+    flightCount = 0;
+    passengerCount = 0;
+    ticketCount = 0;
+    for (int i = 0; i < Max_Flights; i++)
+        for (int j = 0; j < Max_Seats; j++) seatmap[i][j] = 0;
+
+    ifstream flightFile("data/airline/flights.txt");
+    string line;
+    while (getline(flightFile, line) && flightCount < Max_Flights)
+    {
+        stringstream ss(line);
+        string value;
+        getline(ss, value, '|'); flightID[flightCount] = readInt(value);
+        getline(ss, flightSource[flightCount], '|');
+        getline(ss, flightDestination[flightCount], '|');
+        getline(ss, value, '|'); totalSeats[flightCount] = readInt(value);
+        getline(ss, value, '|'); ticketFare[flightCount] = readFloat(value);
+        flightCount++;
+    }
+
+    ifstream passengerFile("data/airline/passengers.txt");
+    while (getline(passengerFile, line) && passengerCount < Max_Passengers)
+    {
+        stringstream ss(line);
+        string value;
+        getline(ss, value, '|'); passengerID[passengerCount] = readInt(value);
+        getline(ss, passengerName[passengerCount], '|');
+        getline(ss, passengerPhone[passengerCount], '|');
+        passengerCount++;
+    }
+
+    ifstream ticketFile("data/airline/tickets.txt");
+    while (getline(ticketFile, line) && ticketCount < Max_Tickets)
+    {
+        stringstream ss(line);
+        string value;
+        getline(ss, value, '|'); ticketID[ticketCount] = readInt(value);
+        getline(ss, value, '|'); bookedPassengerID[ticketCount] = readInt(value);
+        getline(ss, value, '|'); bookedFlightID[ticketCount] = readInt(value);
+        getline(ss, value, '|'); bookedSeats[ticketCount] = readInt(value);
+        getline(ss, value, '|'); ticketAmount[ticketCount] = readFloat(value);
+        getline(ss, value, '|'); ticketStatus[ticketCount] = readInt(value);
+        ticketCount++;
+    }
+
+    for (int i = 0; i < flightCount; i++) availableSeats[i] = totalSeats[i];
+    for (int i = 0; i < ticketCount; i++)
+    {
+        if (ticketStatus[i] == 1)
+        {
+            int index = findFlightIndex(bookedFlightID[i]);
+            int seat = bookedSeats[i] - 1;
+            if (index >= 0 && seat >= 0 && seat < totalSeats[index])
+            {
+                seatmap[index][seat] = 1;
+                availableSeats[index]--;
+            }
+        }
+    }
+}
 
 
 void airline()
 {
     int choice;
+    loadAirlineData();
 
     do {
         cout << "\n===================================" << endl;
@@ -59,19 +177,19 @@ void airline()
         cout << "===================================" << endl;
         cout << "1. Login as Chief Aviation Officer (CAO)" << endl;
         cout << "2. Login as Airline Staff" << endl;
-        cout << "3. Exit" << endl;
-        cout << "Enter your choice: ";
-        cin >> choice;
+        cout << "3. Back to Main Menu" << endl;
+        readChoice(choice);
 
         switch (choice)
         {
             case 1:
             {
-                string department = "Nexus Airline";
-                string role = "Chief_Aviation_Officer (CAO)";
+                string department = "Nexus Aviation System";
+                string role = "Chief Aviation Officer (CAO)";
 
                 if (stafflogin(department, role))
                 {
+                    clearScreen();
                     airlineadmin();
                 }
                 break;
@@ -84,14 +202,14 @@ void airline()
 
                 if (stafflogin(department, role))
                 {
+                    clearScreen();
                     airlineOperationsMenu(0);
                 }
                 break;
             }
 
             case 3:
-                cout << "Exiting Nexus Airline." << endl;
-                break;
+                return;
 
             default:
                 cout << "Invalid choice!" << endl;
@@ -114,8 +232,7 @@ void airlineadmin()
         cout << "3. Display Staff Login" << endl;
         cout << "4. Airline Operations" << endl;
         cout << "5. Back" << endl;
-        cout << "Enter your choice: ";
-        cin >> choice;
+        readChoice(choice);
 
         switch (choice)
         {
@@ -150,8 +267,7 @@ void airlineadmin()
                 break;
 
             case 5:
-                cout << "Going back to the main menu." << endl;
-                break;
+                return;
 
             default:
                 cout << "Invalid choice!" << endl;
@@ -203,7 +319,7 @@ void airlineOperationsMenu(int isCAO)
 
     cout<<"6. Back"<<endl;
     cout<<"Enter choice"<<endl;
-    cin>>choice; 
+    readChoice(choice);
 
     switch(choice)
     {
@@ -265,7 +381,7 @@ void flightManagement()
         cout<<"5. Update Flight"<<endl;
         cout<<"6. Back"<<endl;
         cout<<"Enter your choice"<<endl;
-        cin>>choice;
+        readChoice(choice);
 
         switch(choice)
         {
@@ -283,7 +399,7 @@ void flightManagement()
             {
                 int ID;
                 cout<<"Enter Flight ID:"<<endl;
-                cin>>ID;
+                readChoice(ID);
                 searchFlight(ID);
                 break;
             }
@@ -291,7 +407,7 @@ void flightManagement()
             {
                 string destination;
                 cout<<"Enter your Flight Destination"<<endl;
-                cin>>destination;
+                getline(cin, destination);
                 searchFlight(destination);
                 break;
             }
@@ -329,7 +445,12 @@ void addFlight()
     float fare;
 
     cout << "Enter Flight ID: ";
-    cin >> ID;
+    readChoice(ID);
+    if (ID <= 0)
+    {
+        cout << "Flight ID must be positive." << endl;
+        return;
+    }
 
     if (findFlightIndex(ID) != -1)
     {
@@ -338,13 +459,18 @@ void addFlight()
     }
 
     cout << "Enter Source: ";
-    cin >> source;
+    getline(cin, source);
 
     cout << "Enter Destination: ";
-    cin >> destination;
+    getline(cin, destination);
+    if (source.empty() || destination.empty() || hasPipe(source) || hasPipe(destination))
+    {
+        cout << "Enter non-empty locations without the | character." << endl;
+        return;
+    }
 
     cout << "Enter Total Seats (Maximum 20): ";
-    cin >> seats;
+    readChoice(seats);
 
     if (seats < 1 || seats > Max_Seats)
     {
@@ -353,13 +479,13 @@ void addFlight()
     }
 
     cout << "Enter Ticket Fare: ";
-    cin >> fare;
-
-    if (fare <= 0)
+    while (!(cin >> fare) || fare <= 0)
     {
-        cout << "Invalid ticket fare!" << endl;
-        return;
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive ticket fare: ";
     }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
 
     // Store data after validation
     flightID[flightCount] = ID;
@@ -375,6 +501,12 @@ void addFlight()
     }
 
     flightCount++;
+    if (!saveAirlineData())
+    {
+        flightCount--;
+        cout << "Unable to save the new flight." << endl;
+        return;
+    }
 
     cout << "Flight added successfully!" << endl;
 }
@@ -452,7 +584,7 @@ void updateFlight()
     int ID;
 
     cout << "Enter Flight ID to update: ";
-    cin >> ID;
+    readChoice(ID);
 
     int index = findFlightIndex(ID);
 
@@ -466,23 +598,40 @@ void updateFlight()
     float newFare;
 
     cout << "Enter New Source: ";
-    cin >> newSource;
+    getline(cin, newSource);
 
     cout << "Enter New Destination: ";
-    cin >> newDestination;
-
-    cout << "Enter New Ticket Fare: ";
-    cin >> newFare;
-
-    if (newFare <= 0)
+    getline(cin, newDestination);
+    if (newSource.empty() || newDestination.empty() || hasPipe(newSource) || hasPipe(newDestination))
     {
-        cout << "Invalid fare! Flight not updated." << endl;
+        cout << "Enter non-empty locations without the | character." << endl;
         return;
     }
 
+    cout << "Enter New Ticket Fare: ";
+    while (!(cin >> newFare) || newFare <= 0)
+    {
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter a positive ticket fare: ";
+    }
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    string oldSource = flightSource[index];
+    string oldDestination = flightDestination[index];
+    float oldFare = ticketFare[index];
     flightSource[index] = newSource;
     flightDestination[index] = newDestination;
     ticketFare[index] = newFare;
+
+    if (!saveAirlineData())
+    {
+        flightSource[index] = oldSource;
+        flightDestination[index] = oldDestination;
+        ticketFare[index] = oldFare;
+        cout << "Unable to save the flight update." << endl;
+        return;
+    }
 
     cout << "Flight updated successfully!" << endl;
 }
@@ -500,7 +649,7 @@ void passengerManagement()
         cout<<"3. Search Passenger"<<endl;
         cout<<"4. Back"<<endl;
         cout<<"Enter your choice"<<endl;
-        cin>>choice;
+        readChoice(choice);
 
         switch(choice)
         {
@@ -518,7 +667,7 @@ void passengerManagement()
             {
                 int ID;
                 cout << "Enter Passenger ID: ";
-                cin >> ID;
+                readChoice(ID);
                 searchPassenger(ID);
                 break;
             }
@@ -547,7 +696,12 @@ void registerPassenger()
     int ID;
 
     cout << "Enter Passenger ID: ";
-    cin >> ID;
+    readChoice(ID);
+    if (ID <= 0)
+    {
+        cout << "Passenger ID must be positive." << endl;
+        return;
+    }
 
     if (findPassengerIndex(ID) != -1)
     {
@@ -557,13 +711,26 @@ void registerPassenger()
 
     passengerID[passengerCount] = ID;
 
-    cout << "Enter Passenger Name (one word): ";
-    cin >> passengerName[passengerCount];
+    cout << "Enter Passenger Name: ";
+    getline(cin, passengerName[passengerCount]);
 
     cout << "Enter Phone Number: ";
-    cin >> passengerPhone[passengerCount];
+    getline(cin, passengerPhone[passengerCount]);
+    if (passengerName[passengerCount].empty() || passengerPhone[passengerCount].empty() ||
+        hasPipe(passengerName[passengerCount]) || hasPipe(passengerPhone[passengerCount]))
+    {
+        cout << "Enter a name and phone number without the | character." << endl;
+        return;
+    }
 
     passengerCount++;
+
+    if (!saveAirlineData())
+    {
+        passengerCount--;
+        cout << "Unable to save the passenger record." << endl;
+        return;
+    }
 
     cout << "Passenger registered successfully!" << endl;
 }
@@ -617,7 +784,7 @@ void ticketBooking()
     int pID, fID;
 
     cout << "Enter Passenger ID: ";
-    cin >> pID;
+    readChoice(pID);
 
     int pIndex = findPassengerIndex(pID);
 
@@ -628,7 +795,7 @@ void ticketBooking()
     }
 
     cout << "Enter Flight ID: ";
-    cin >> fID;
+    readChoice(fID);
 
     int fIndex = findFlightIndex(fID);
 
@@ -671,14 +838,32 @@ void ticketBooking()
 
     availableSeats[fIndex]--;
 
+    ticketCount++;
+    if (!saveAirlineData())
+    {
+        ticketCount--;
+        seatmap[fIndex][seatNumber - 1] = 0;
+        availableSeats[fIndex]++;
+        cout << "Unable to save the ticket booking." << endl;
+        return;
+    }
+    if (!recordAirlineTicketPayment(ticketAmount[ticketCount - 1], ticketID[ticketCount - 1], false))
+    {
+        ticketCount--;
+        seatmap[fIndex][seatNumber - 1] = 0;
+        availableSeats[fIndex]++;
+        if (!saveAirlineData())
+            cout << "Warning: unable to restore the ticket data after the bank failure." << endl;
+        cout << "Unable to record ticket revenue in the bank. Booking cancelled." << endl;
+        return;
+    }
+
     cout << "\nTicket booked successfully!" << endl;
-    cout << "Ticket ID: " << ticketID[ticketCount] << endl;
+    cout << "Ticket ID: " << ticketID[ticketCount - 1] << endl;
     cout << "Passenger Name: " << passengerName[pIndex] << endl;
     cout << "Flight ID: " << fID << endl;
     cout << "Seat Number: " << seatNumber << endl;
-    cout << "Ticket Amount: " << ticketAmount[ticketCount] << endl;
-
-    ticketCount++;
+    cout << "Ticket Amount: " << ticketAmount[ticketCount - 1] << endl;
 }
 
 
@@ -688,7 +873,7 @@ void ticketCancellation()
     int ID;
 
     cout << "Enter Ticket ID: ";
-    cin >> ID;
+    readChoice(ID);
 
     int found = 0;
 
@@ -697,14 +882,38 @@ void ticketCancellation()
         if (ticketID[i] == ID && ticketStatus[i] == 1)
         {
             int fIndex = findFlightIndex(bookedFlightID[i]);
-
+            ticketStatus[i] = 0;
             if (fIndex != -1)
             {
                 seatmap[fIndex][bookedSeats[i] - 1] = 0;
                 availableSeats[fIndex]++;
             }
 
-            ticketStatus[i] = 0;
+            if (!saveAirlineData())
+            {
+                ticketStatus[i] = 1;
+                if (fIndex != -1)
+                {
+                    seatmap[fIndex][bookedSeats[i] - 1] = 1;
+                    availableSeats[fIndex]--;
+                }
+                cout << "Unable to save ticket cancellation. No refund was issued." << endl;
+                return;
+            }
+
+            if (!recordAirlineTicketPayment(ticketAmount[i], ticketID[i], true))
+            {
+                ticketStatus[i] = 1;
+                if (fIndex != -1)
+                {
+                    seatmap[fIndex][bookedSeats[i] - 1] = 1;
+                    availableSeats[fIndex]--;
+                }
+                if (!saveAirlineData())
+                    cout << "Warning: unable to restore the ticket after the refund failed." << endl;
+                cout << "Unable to process the ticket refund. Cancellation failed." << endl;
+                return;
+            }
 
             cout << "Ticket cancelled successfully!" << endl;
             found = 1;

@@ -11,3 +11,10 @@ using namespace std;
 
 void hospital();
 void hospitaladmin();
+void hospitalEmployee(string role);
+void registerHospitalPatient();
+void requestPatientWelfare();
+void lookupHospitalPatient();
+void manageAppointments(string role);
+void manageMedicalRecords(string role);
+void trackPatientWelfareRequests();
