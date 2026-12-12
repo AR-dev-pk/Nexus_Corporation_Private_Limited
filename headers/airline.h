@@ -19,7 +19,7 @@ void airlineOperationsMenu(int isCAO);
 //Flight Management
 void flightManagement();
 void addFlight();
-void displayFlight();
+void displayFlights();
 void searchFlight(int id);
 void searchFlight(string destination);
 void updateFlight();

@@ -276,7 +276,7 @@ void flightManagement()
             }
             case 2:
             {
-                displayFlight();
+                displayFlights();
                 break;
             }
             case 3:
@@ -314,15 +314,19 @@ void flightManagement()
 }
 
 //Add Flight
+
 void addFlight()
 {
-     if (flightCount >= Max_Flights)
+    if (flightCount >= Max_Flights)
     {
         cout << "Flight limit reached!" << endl;
         return;
     }
 
     int ID;
+    string source, destination;
+    int seats;
+    float fare;
 
     cout << "Enter Flight ID: ";
     cin >> ID;
@@ -333,34 +337,37 @@ void addFlight()
         return;
     }
 
-    flightID[flightCount] = ID;
-
     cout << "Enter Source: ";
-    cin >> flightSource[flightCount];
+    cin >> source;
 
     cout << "Enter Destination: ";
-    cin >> flightDestination[flightCount];
+    cin >> destination;
 
     cout << "Enter Total Seats (Maximum 20): ";
-    cin >> totalSeats[flightCount];
+    cin >> seats;
 
-    if (totalSeats[flightCount] < 1 ||
-        totalSeats[flightCount] > Max_Seats)
+    if (seats < 1 || seats > Max_Seats)
     {
         cout << "Invalid number of seats!" << endl;
         return;
     }
 
     cout << "Enter Ticket Fare: ";
-    cin >> ticketFare[flightCount];
+    cin >> fare;
 
-    if (ticketFare[flightCount] <= 0)
+    if (fare <= 0)
     {
         cout << "Invalid ticket fare!" << endl;
         return;
     }
 
-    availableSeats[flightCount] = totalSeats[flightCount];
+    // Store data after validation
+    flightID[flightCount] = ID;
+    flightSource[flightCount] = source;
+    flightDestination[flightCount] = destination;
+    totalSeats[flightCount] = seats;
+    availableSeats[flightCount] = seats;
+    ticketFare[flightCount] = fare;
 
     for (int j = 0; j < Max_Seats; j++)
     {
@@ -371,6 +378,7 @@ void addFlight()
 
     cout << "Flight added successfully!" << endl;
 }
+
 
 
 // Display Flights
@@ -438,6 +446,7 @@ void searchFlight(string destination)
 }
 
 //Update Flight 
+
 void updateFlight()
 {
     int ID;
@@ -453,23 +462,31 @@ void updateFlight()
         return;
     }
 
+    string newSource, newDestination;
+    float newFare;
+
     cout << "Enter New Source: ";
-    cin >> flightSource[index];
+    cin >> newSource;
 
     cout << "Enter New Destination: ";
-    cin >> flightDestination[index];
+    cin >> newDestination;
 
     cout << "Enter New Ticket Fare: ";
-    cin >> ticketFare[index];
+    cin >> newFare;
 
-    if (ticketFare[index] <= 0)
+    if (newFare <= 0)
     {
-        cout << "Invalid fare!" << endl;
+        cout << "Invalid fare! Flight not updated." << endl;
         return;
     }
 
+    flightSource[index] = newSource;
+    flightDestination[index] = newDestination;
+    ticketFare[index] = newFare;
+
     cout << "Flight updated successfully!" << endl;
 }
+
 
 //Passenger Managment Menu
 void passengerManagement()
